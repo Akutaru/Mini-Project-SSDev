@@ -79,5 +79,3 @@
   not encrypt the entire database connection.
 - This version is intended for local development.
 
-### Phase 3 Status
-Completed.
