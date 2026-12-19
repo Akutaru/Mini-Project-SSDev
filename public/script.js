@@ -1,39 +1,10 @@
 
-// Temporary job data
-
-const jobs = [
-    {
-        id: 1,
-        title: "Software Developer",
-        company: "Tech Solutions",
-        location: "Kuala Lumpur",
-        salary: "RM 3,500 - RM 5,000",
-        type: "Full Time"
-    },
-    {
-        id: 2,
-        title: "IT Support Technician",
-        company: "Digital Networks",
-        location: "Johor Bahru",
-        salary: "RM 2,500 - RM 3,500",
-        type: "Full Time"
-    },
-    {
-        id: 3,
-        title: "Graphic Designer",
-        company: "Creative Studio",
-        location: "Selangor",
-        salary: "RM 2,800 - RM 4,000",
-        type: "Part Time"
-    }
-];
-
 const jobList = document.getElementById("jobList");
 const jobCount = document.getElementById("jobCount");
 
-// Create an HTML element safely
-
+// Create HTML elements safely
 function createElement(tag, text, className) {
+
     const element = document.createElement(tag);
 
     element.textContent = text;
@@ -46,22 +17,21 @@ function createElement(tag, text, className) {
 }
 
 // Display job listings
-
-function displayJobs(jobArray) {
+function displayJobs(jobs) {
 
     jobList.replaceChildren();
 
     jobCount.textContent =
-        jobArray.length + " job(s) found";
+        jobs.length + " job(s) found";
 
-    if (jobArray.length === 0) {
+    if (jobs.length === 0) {
         jobList.appendChild(
             createElement("p", "No jobs found.")
         );
         return;
     }
 
-    jobArray.forEach(function (job) {
+    jobs.forEach(function (job) {
 
         const card = document.createElement("div");
 
@@ -94,42 +64,61 @@ function displayJobs(jobArray) {
         );
 
         applyButton.addEventListener("click", function () {
-            alert(
-                "Please log in to apply for " + job.title
-            );
+            alert("Please log in to apply for " + job.title);
         });
 
         card.appendChild(applyButton);
-
         jobList.appendChild(card);
     });
 }
 
-// Search functionality
+// Retrieve jobs from MySQL through REST API
+async function loadJobs(keyword = "") {
 
+    jobCount.textContent = "Loading jobs...";
+    jobList.replaceChildren();
+
+    try {
+
+        const response = await fetch(
+            "/api/jobs?search=" +
+            encodeURIComponent(keyword)
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to retrieve jobs");
+        }
+
+        const jobs = await response.json();
+
+        displayJobs(jobs);
+
+    } catch (error) {
+
+        jobCount.textContent = "Unable to load jobs.";
+
+        jobList.appendChild(
+            createElement("p", "Please try again later.")
+        );
+    }
+}
+
+// Search functionality
 document.getElementById("searchForm")
-    .addEventListener("submit", function (event) {
+    .addEventListener("submit", async function (event) {
 
         event.preventDefault();
 
         const keyword = document
             .getElementById("searchInput")
-            .value.trim().toLowerCase();
+            .value.trim();
 
-        const filteredJobs = jobs.filter(function (job) {
-
-            return job.title.toLowerCase().includes(keyword)
-                || job.company.toLowerCase().includes(keyword)
-                || job.location.toLowerCase().includes(keyword);
-        });
-
-        displayJobs(filteredJobs);
+        await loadJobs(keyword);
 
         document.getElementById("jobs").scrollIntoView();
     });
 
 // Temporary login button
-
 document.getElementById("loginBtn")
     .addEventListener("click", function () {
 
@@ -137,6 +126,5 @@ document.getElementById("loginBtn")
 
     });
 
-// Display all jobs when the website loads
-
-displayJobs(jobs);
+// Retrieve all jobs when the website loads
+loadJobs();
