@@ -1,13 +1,20 @@
-# GetJOBS
+## Phase 2: Homepage Development
 
-Secure Online Recruitment and Job Application System.
+### Implemented Features
+- Responsive homepage
+- Navigation bar
+- Job listing cards
+- Job search functionality
+- Temporary login and application buttons
 
-## Course
-IKB21503 - Secure Software Development
+### Technologies
+- HTML
+- CSS
+- JavaScript
+- Node.js
+- Express.js
 
-## Phase 1
-Project initialization and Express server setup.
-
-## How to run
-npm install
-node server.js
+### Security Practices
+- Safe DOM manipulation using textContent
+- Input length restriction
+- Static file serving from the public directory

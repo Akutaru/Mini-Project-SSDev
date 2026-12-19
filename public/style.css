@@ -1,0 +1,232 @@
+
+/* General Settings */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f8f7;
+    color: #243b37;
+    line-height: 1.6;
+}
+
+/* Navigation Bar */
+
+header {
+    background-color: white;
+    border-bottom: 1px solid #dddddd;
+}
+
+.navbar {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 30px;
+    font-weight: bold;
+    color: #143d3a;
+    text-decoration: none;
+}
+
+.logo span {
+    color: #008c75;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    gap: 25px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #243b37;
+    font-weight: bold;
+}
+
+.nav-links a:hover {
+    color: #008c75;
+}
+
+/* Buttons */
+
+button {
+    background-color: #008c75;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 20px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #006b59;
+}
+
+/* Hero Section */
+
+.hero {
+    background-color: #e4f3ed;
+    text-align: center;
+    padding: 90px 20px;
+}
+
+.hero-label {
+    color: #008c75;
+    font-weight: bold;
+}
+
+.hero h1 {
+    font-size: 48px;
+    color: #143d3a;
+    margin: 15px 0;
+}
+
+.hero p {
+    font-size: 18px;
+}
+
+/* Search Box */
+
+.search-box {
+    display: flex;
+    max-width: 650px;
+    margin: 30px auto 0;
+    gap: 10px;
+}
+
+.search-box input {
+    flex: 1;
+    padding: 15px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    font-size: 16px;
+    min-width: 0;
+}
+
+/* Job Listings */
+
+.jobs-section {
+    max-width: 1200px;
+    margin: auto;
+    padding: 50px 20px;
+}
+
+.jobs-section h2 {
+    font-size: 30px;
+    margin-bottom: 10px;
+    color: #143d3a;
+}
+
+#jobCount {
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+.job-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.job-card {
+    background-color: white;
+    padding: 25px;
+    border: 1px solid #dce7e4;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.job-card h3 {
+    color: #143d3a;
+    margin-bottom: 10px;
+}
+
+.job-card p {
+    margin: 8px 0;
+}
+
+.job-type {
+    display: inline-block;
+    padding: 4px 12px;
+    background-color: #e4f3ed;
+    color: #006b59;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.salary {
+    color: #008c75;
+    font-weight: bold;
+}
+
+.apply-btn {
+    width: 100%;
+    margin-top: 15px;
+}
+
+/* About Section */
+
+.about-section {
+    background-color: white;
+    text-align: center;
+    padding: 50px 20px;
+}
+
+.about-section h2 {
+    color: #143d3a;
+    margin-bottom: 15px;
+}
+
+/* Footer */
+
+footer {
+    background-color: #143d3a;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    font-size: 14px;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 768px) {
+
+    .navbar {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .nav-links {
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .search-box {
+        flex-direction: column;
+    }
+
+    .job-container {
+        grid-template-columns: 1fr;
+    }
+}
