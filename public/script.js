@@ -118,13 +118,68 @@ document.getElementById("searchForm")
         document.getElementById("jobs").scrollIntoView();
     });
 
-// Temporary login button
-document.getElementById("loginBtn")
-    .addEventListener("click", function () {
 
-        alert("Login system will be available in Phase 4.");
+// Check authentication status
+async function checkSession() {
 
-    });
+    const loginButton = document.getElementById('loginBtn');
+
+    try {
+
+        const response = await fetch('/api/auth/me');
+
+        if (!response.ok) {
+            throw new Error('Not logged in');
+        }
+
+        const user = await response.json();
+
+        const welcome = document.createElement('span');
+
+        welcome.textContent = 'Hi, ' + user.full_name + ' ';
+
+        loginButton.before(welcome);
+
+        loginButton.textContent = 'Logout';
+
+        loginButton.onclick = async function () {
+
+            try {
+
+                const result = await fetch('/api/auth/logout', {
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-GetJOBS-Request': '1'
+                    },
+
+                    body: JSON.stringify({})
+                });
+
+                if (!result.ok) {
+                    throw new Error('Logout failed');
+                }
+
+                window.location.reload();
+
+            } catch (error) {
+                alert('Unable to log out.');
+            }
+        };
+
+    } catch (error) {
+
+        loginButton.textContent = 'Login';
+
+        loginButton.onclick = function () {
+            window.location.href = '/login.html';
+        };
+    }
+}
+
+checkSession();
+
 
 // Retrieve all jobs when the website loads
 loadJobs();

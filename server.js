@@ -1,4 +1,3 @@
-
 require('dotenv').config();
 
 const express = require('express');
@@ -91,4 +90,95 @@ app.listen(PORT, '127.0.0.1', () => {
         `GetJOBS is running at http://localhost:${PORT}`
     );
 
+});
+
+// Authentication API gateway
+app.all('/api/auth/:action',
+    express.json({ limit: '16kb' }),
+    async (req, res) => {
+
+    try {
+
+        const allowedRoutes = {
+            register: 'POST',
+            login: 'POST',
+            logout: 'POST',
+            me: 'GET'
+        };
+
+        const action = req.params.action;
+
+        if (
+            !Object.hasOwn(allowedRoutes, action) ||
+            allowedRoutes[action] !== req.method
+        ) {
+            return res.status(404).json({
+                message: 'Route not found'
+            });
+        }
+
+        // Basic CSRF protection for state-changing requests
+        if (req.method === 'POST') {
+
+            const origin = req.get('origin');
+
+            if (
+                origin &&
+                ![
+                    `http://localhost:${PORT}`,
+                    `http://127.0.0.1:${PORT}`
+                ].includes(origin)
+            ) {
+                return res.status(403).json({
+                    message: 'Invalid request origin'
+                });
+            }
+
+            if (
+                req.get('x-getjobs-request') !== '1' ||
+                !req.is('application/json')
+            ) {
+                return res.status(403).json({
+                    message: 'Invalid request'
+                });
+            }
+        }
+
+        const response = await fetch(
+            `http://127.0.0.1:${process.env.AUTH_PORT || 3001}/${action}`,
+            {
+                method: req.method,
+
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-internal-key': process.env.AUTH_INTERNAL_KEY,
+                    'Cookie': req.headers.cookie || ''
+                },
+
+                body: req.method === 'POST'
+                    ? JSON.stringify(req.body || {})
+                    : undefined,
+
+                signal: AbortSignal.timeout(5000)
+            }
+        );
+
+        const cookie = response.headers.get('set-cookie');
+
+        if (cookie) {
+            res.setHeader('Set-Cookie', cookie);
+        }
+
+        res.set('Cache-Control', 'no-store');
+
+        const data = await response.json();
+
+        res.status(response.status).json(data);
+
+    } catch (error) {
+
+        res.status(503).json({
+            message: 'Authentication service unavailable'
+        });
+    }
 });

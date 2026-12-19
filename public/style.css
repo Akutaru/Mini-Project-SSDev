@@ -230,3 +230,80 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Authentication Pages */
+
+.auth-container {
+    background: white;
+    max-width: 450px;
+    margin: 60px auto;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+.auth-container .logo {
+    display: block;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.auth-container h2 {
+    text-align: center;
+    color: #143d3a;
+    margin-bottom: 25px;
+}
+
+.auth-container label {
+    display: block;
+    font-weight: bold;
+    margin: 12px 0 5px;
+}
+
+.auth-container input,
+.auth-container select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+.auth-container input:focus,
+.auth-container select:focus {
+    outline: 2px solid #008c75;
+}
+
+.auth-container button {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.auth-container p {
+    text-align: center;
+    margin-top: 15px;
+}
+
+.auth-container a {
+    color: #008c75;
+}
+
+.auth-container small {
+    color: #64748b;
+}
+
+.error-message {
+    color: #b91c1c;
+}
+
+.success-message {
+    color: #008c75;
+}
+
+@media (max-width: 500px) {
+    .auth-container {
+        margin: 30px 15px;
+        padding: 25px;
+    }
+}
