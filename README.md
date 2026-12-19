@@ -51,7 +51,6 @@ a separate MySQL database.
 - Bcrypt
 - Cookie Parser
 - Express Rate Limit
-- Node.js Crypto
 - HTML, CSS and JavaScript
 
 ### Security Implementations

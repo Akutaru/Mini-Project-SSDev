@@ -39,13 +39,37 @@ if (registerForm) {
             role: document.getElementById('role').value
         };
 
+        const confirmPassword = document
+            .getElementById('confirm_password').value;
+
+        // Check whether both passwords match
+        if (data.password !== confirmPassword) {
+
+            message.textContent = 'Passwords do not match.';
+            message.className = 'error-message';
+
+            return;
+        }
+
+        message.textContent = '';
+
         try {
 
             await authRequest('register', data);
 
-            alert('Registration successful! You can now log in.');
+            message.textContent =
+                'Registration successful! Redirecting to login...';
 
-            window.location.href = '/login.html';
+            message.className = 'success-message';
+
+            registerForm.reset();
+
+            registerForm.querySelector('button[type="submit"]')
+                .disabled = true;
+
+            setTimeout(() => {
+                window.location.href = '/login.html';
+            }, 2000);
 
         } catch (error) {
 
