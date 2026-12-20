@@ -63,9 +63,46 @@ function displayJobs(jobs) {
             "apply-btn"
         );
 
-        applyButton.addEventListener("click", function () {
-            alert("Please log in to apply for " + job.title);
-        });
+        if (job.employer_id === null) {
+
+            applyButton.textContent = 'Sample Vacancy';
+            applyButton.disabled = true;
+
+        } else {
+
+            applyButton.addEventListener("click", async function () {
+
+                try {
+
+                    const response = await fetch('/api/auth/me');
+
+                    if (response.status === 401) {
+                        window.location.href = '/login.html';
+                        return;
+                    }
+
+                    if (!response.ok) {
+                        throw new Error('Unable to verify session');
+                    }
+
+                    const user = await response.json();
+
+                    if (user.role !== 'applicant') {
+
+                        alert('Only applicants can apply for jobs.');
+                        return;
+                    }
+
+                    window.location.href =
+                        '/dashboard.html?job='
+                        + encodeURIComponent(job.id);
+
+                } catch (error) {
+
+                    alert('Unable to open application.');
+                }
+            });
+        }
 
         card.appendChild(applyButton);
         jobList.appendChild(card);
@@ -120,9 +157,23 @@ document.getElementById("searchForm")
 
 
 // Check authentication status
+
 async function checkSession() {
 
-    const loginButton = document.getElementById('loginBtn');
+    const loginButton =
+        document.getElementById('loginBtn');
+
+    const dashboardNav =
+        document.getElementById('dashboardNav');
+
+    const applicantNav =
+        document.getElementById('applicantNav');
+
+    const sidebarWelcome =
+        document.getElementById('sidebarWelcome');
+
+    const sidebarRole =
+        document.getElementById('sidebarRole');
 
     try {
 
@@ -134,20 +185,15 @@ async function checkSession() {
 
         const user = await response.json();
 
-        const welcome = document.createElement('span');
+        sidebarWelcome.textContent =
+            'Hi, ' + user.full_name;
 
-        welcome.textContent = 'Hi, ' + user.full_name + ' ';
+        sidebarRole.textContent = user.role;
 
-        loginButton.before(welcome);
+        dashboardNav.hidden = false;
 
-        const dashboardLink = document.createElement('a');
-
-        dashboardLink.href = '/dashboard.html';
-
-        dashboardLink.textContent = 'Dashboard';
-
-        welcome.before(dashboardLink);
-        welcome.style.margin = '0 12px';
+        applicantNav.hidden =
+            user.role !== 'applicant';
 
         loginButton.textContent = 'Logout';
 
@@ -155,16 +201,19 @@ async function checkSession() {
 
             try {
 
-                const result = await fetch('/api/auth/logout', {
-                    method: 'POST',
+                const result = await fetch(
+                    '/api/auth/logout',
+                    {
+                        method: 'POST',
 
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-GetJOBS-Request': '1'
-                    },
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-GetJOBS-Request': '1'
+                        },
 
-                    body: JSON.stringify({})
-                });
+                        body: JSON.stringify({})
+                    }
+                );
 
                 if (!result.ok) {
                     throw new Error('Logout failed');
@@ -173,22 +222,31 @@ async function checkSession() {
                 window.location.reload();
 
             } catch (error) {
+
                 alert('Unable to log out.');
             }
         };
 
     } catch (error) {
 
+        sidebarWelcome.textContent = 'Welcome to GetJOBS';
+
+        sidebarRole.textContent = 'Guest';
+
+        dashboardNav.hidden = true;
+
+        applicantNav.hidden = true;
+
         loginButton.textContent = 'Login';
 
         loginButton.onclick = function () {
+
             window.location.href = '/login.html';
         };
     }
 }
 
 checkSession();
-
 
 // Retrieve all jobs when the website loads
 loadJobs();

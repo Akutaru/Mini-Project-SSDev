@@ -58,6 +58,23 @@ async function loadProfile() {
 
         const user = await apiRequest('/api/users/profile');
 
+        document.getElementById('sidebarWelcome').textContent =
+            'Hi, ' + user.full_name;
+
+        document.getElementById('sidebarRole').textContent =
+            user.role;
+
+        // Show sidebar navigation according to user role
+
+        document.getElementById('applicantNav').hidden =
+            user.role !== 'applicant';
+
+        document.getElementById('employerNav').hidden =
+            user.role !== 'employer';
+
+        document.getElementById('adminNav').hidden =
+            user.role !== 'admin';
+
         document.getElementById('welcomeMessage').textContent =
             'Welcome, ' + user.full_name;
 

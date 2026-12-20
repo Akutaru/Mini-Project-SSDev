@@ -388,3 +388,198 @@ footer {
         padding: 20px;
     }
 }
+
+
+#employerSection h2,
+#applicantSection h2 {
+    margin-top: 25px;
+}
+
+#employerSection button,
+#applicantSection button {
+    margin-right: 8px;
+}
+
+#recruitmentMessage {
+    position: sticky;
+    bottom: 15px;
+    background-color: white;
+    border: 1px solid #dce7e4;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+#recruitmentMessage:empty {
+    display: none;
+}
+
+button:disabled {
+    background-color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.dashboard-card[hidden],
+button[hidden] {
+    display: none;
+}
+
+
+/* =========================
+   Sidebar Layout
+========================= */
+
+.with-sidebar {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    background-color: #143d3a;
+    color: white;
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.sidebar-logo {
+    color: white;
+    font-size: 30px;
+    font-weight: bold;
+    text-decoration: none;
+    margin-bottom: 30px;
+    padding: 0 12px;
+}
+
+.sidebar-logo span {
+    color: #63d9b1;
+}
+
+.sidebar-nav {
+    flex: 1;
+}
+
+.sidebar-label {
+    color: #9fc6ba;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin: 22px 12px 10px;
+}
+
+.sidebar-link {
+    display: block;
+    text-decoration: none;
+    color: #e4f3ed;
+    padding: 12px 15px;
+    margin-bottom: 5px;
+    border-radius: 7px;
+    transition: background-color 0.2s;
+    font-size: 14px;
+}
+
+.sidebar-link:hover {
+    background-color: #24534e;
+    color: white;
+}
+
+.sidebar-link.active {
+    background-color: #008c75;
+    color: white;
+    font-weight: bold;
+}
+
+.sidebar-account {
+    margin-top: 30px;
+    border-top: 1px solid #ffffff30;
+    padding: 20px 12px 0;
+}
+
+#sidebarWelcome {
+    font-weight: bold;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+#sidebarRole {
+    color: #9fc6ba;
+    font-size: 12px;
+    text-transform: capitalize;
+    margin: 5px 0 15px;
+}
+
+.sidebar-account button {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.page-content {
+    min-width: 0;
+}
+
+.page-content .dashboard {
+    max-width: 1100px;
+    width: 100%;
+}
+
+.dashboard h2[id] {
+    scroll-margin-top: 25px;
+}
+
+.sidebar [hidden] {
+    display: none;
+}
+
+/* =========================
+   Mobile Responsiveness
+========================= */
+
+@media (max-width: 768px) {
+
+    .with-sidebar {
+        display: block;
+    }
+
+    .sidebar {
+        position: relative;
+        height: auto;
+        padding: 20px;
+    }
+
+    .sidebar-logo {
+        margin-bottom: 15px;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .sidebar-nav > div:not([hidden]) {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .sidebar-label {
+        display: none;
+    }
+
+    .sidebar-link {
+        padding: 9px 12px;
+        font-size: 13px;
+    }
+
+    .sidebar-account {
+        margin-top: 10px;
+    }
+
+    .page-content {
+        width: 100%;
+    }
+}

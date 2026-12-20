@@ -14,6 +14,9 @@ CREATE TABLE IF NOT EXISTS jobs (
         'Internship',
         'Contract'
     ) NOT NULL,
+    employer_id INT NULL,
+    description VARCHAR(2000) NOT NULL DEFAULT '',
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

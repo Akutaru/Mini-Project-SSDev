@@ -8,20 +8,108 @@
     <title>Dashboard - GetJOBS</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
 
-    <header>
-        <nav class="navbar">
+<body class="with-sidebar">
+<aside class="sidebar">
 
-            <a href="/" class="logo">Get<span>JOBS</span></a>
+    <a href="/" class="sidebar-logo">
+        Get<span>JOBS</span>
+    </a>
 
-            <div class="nav-links">
-                <a href="/">Home</a>
-                <button id="logoutBtn">Logout</button>
-            </div>
+    <nav class="sidebar-nav">
 
-        </nav>
-    </header>
+        <p class="sidebar-label">Navigation</p>
+
+        <a href="/" class="sidebar-link">
+            Home
+        </a>
+
+        <a href="/#jobs" class="sidebar-link">
+            Find Jobs
+        </a>
+
+        <a href="/#about" class="sidebar-link">
+            About Us
+        </a>
+
+        <a href="/dashboard.html"
+           class="sidebar-link active">
+            Dashboard
+        </a>
+
+        <!-- Applicant navigation -->
+        <div id="applicantNav" hidden>
+
+            <p class="sidebar-label">Recruitment</p>
+
+            <a href="#apply-job" class="sidebar-link">
+                Apply for a Job
+            </a>
+
+            <a href="#my-applications" class="sidebar-link">
+                My Applications
+            </a>
+
+        </div>
+
+        <!-- Employer navigation -->
+        <div id="employerNav" hidden>
+
+            <p class="sidebar-label">Recruitment</p>
+
+            <a href="#post-job" class="sidebar-link">
+                Post a Job
+            </a>
+
+            <a href="#my-vacancies" class="sidebar-link">
+                My Vacancies
+            </a>
+
+            <a href="#received-applications"
+               class="sidebar-link">
+                Received Applications
+            </a>
+
+        </div>
+
+        <!-- Administrator navigation -->
+        <div id="adminNav" hidden>
+
+            <p class="sidebar-label">Administration</p>
+
+            <a href="#adminSection" class="sidebar-link">
+                User Management
+            </a>
+
+        </div>
+
+        <p class="sidebar-label">Account</p>
+
+        <a href="#personal-profile" class="sidebar-link">
+            Personal Profile
+        </a>
+
+        <a href="#change-password" class="sidebar-link">
+            Change Password
+        </a>
+
+    </nav>
+
+    <div class="sidebar-account">
+
+        <p id="sidebarWelcome"></p>
+
+        <p id="sidebarRole"></p>
+
+        <button id="logoutBtn">
+            Logout
+        </button>
+
+    </div>
+
+</aside>
+
+<div class="page-content">
 
     <main class="dashboard">
 
@@ -33,7 +121,7 @@
 
         <section class="dashboard-card">
 
-            <h2>Personal Profile</h2>
+            <h2 id="personal-profile">Personal Profile</h2>
 
             <form id="profileForm">
 
@@ -60,7 +148,7 @@
 
         <section class="dashboard-card">
 
-            <h2>Change Password</h2>
+            <h2 id="change-password">Change Password</h2>
 
             <form id="passwordForm">
 
@@ -99,9 +187,98 @@
 
         </section>
 
+
+    <!-- Employer Recruitment Section -->
+    <section class="dashboard-card"
+            id="employerSection" hidden>
+
+        <h2 id="jobFormTitle">Post a Job</h2>
+        
+        <div id="post-job"></div>
+
+        <form id="jobForm">
+
+            <label for="jobTitle">Job Title</label>
+            <input id="jobTitle" maxlength="150" required>
+
+            <label for="jobCompany">Company</label>
+            <input id="jobCompany" maxlength="150" required>
+
+            <label for="jobLocation">Location</label>
+            <input id="jobLocation" maxlength="150" required>
+
+            <label for="jobSalary">Salary</label>
+            <input id="jobSalary"
+                placeholder="RM 3000 - RM 5000"
+                maxlength="100" required>
+
+            <label for="jobType">Job Type</label>
+            <select id="jobType">
+                <option>Full Time</option>
+                <option>Part Time</option>
+                <option>Internship</option>
+                <option>Contract</option>
+            </select>
+
+            <label for="jobDescription">Description</label>
+            <textarea id="jobDescription"
+                    maxlength="2000" required></textarea>
+
+            <button type="submit" id="publishBtn">
+                Publish Job
+            </button>
+
+            <button type="button" id="cancelEdit" hidden>
+                Cancel Edit
+            </button>
+
+        </form>
+
+        <h2 id="my-vacancies">My Vacancies</h2>
+
+        <div id="myJobs"></div>
+
+        <h2 id="received-applications">Received Applications</h2>
+
+        <div id="receivedApplications"></div>
+
+    </section>
+
+    <!-- Applicant Recruitment Section -->
+    <section class="dashboard-card"
+            id="applicantSection" hidden>
+
+        <h2 id="apply-job">Apply for a Job</h2>
+
+        <form id="applicationForm">
+
+            <label for="availableJobs">Select Vacancy</label>
+            <select id="availableJobs" required></select>
+
+            <label for="coverLetter">Cover Letter</label>
+            <textarea id="coverLetter"
+                    maxlength="2000"
+                    rows="5"></textarea>
+
+            <button type="submit">
+                Submit Application
+            </button>
+
+        </form>
+
+        <h2 id="my-applications">My Applications - Status</h2>
+
+        <div id="myApplications"></div>
+
+    </section>
+
+    <p id="recruitmentMessage" role="status"></p>
+
     </main>
+</div>
 
     <script src="dashboard.js"></script>
+    <script src="recruitment.js"></script>
 
 </body>
 </html>

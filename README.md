@@ -1,52 +1,62 @@
-## Version 1.5.0: User Management and Role-Based Access Control
+
+## Version 0.6.0: Recruitment Microservice and Job Application Management
 
 ### Implemented Features
-- Independent User Management Service on port 3002
-- Dedicated user management database
-- Authenticated user dashboard
-- Personal profile management
-- Password modification and confirmation
-- Administrator account management
-- Role-Based Access Control (RBAC)
-- Inter-service session verification
+- Independent Recruitment Microservice on port 3003
+- Employer job vacancy management
+- Create, retrieve, update and close job vacancies
+- Applicant job application submission
+- Cover letter submission
+- Application status tracking
+- Employer application management
+- Integration with authentication and user management
 
-### Database
-- getjobs_user_db
-- profiles table
+### Technologies Used
+- Node.js
+- Express.js
+- MySQL
+- MySQL2
+- REST API
+- HTML, CSS and JavaScript
+- Postman for API testing
 
 ### Security Implementations
-- Server-side authorization
+- Role-Based Access Control
 - Resource ownership verification
 - IDOR prevention
 - Parameterized SQL queries
-- Administrator-only API endpoints
-- Current password verification
-- Bcrypt password hashing
-- Session invalidation after password changes
-- Session invalidation after role changes
-- Password change rate limiting
-- Least-privilege database permissions
-- Safe DOM manipulation
+- Server-side input validation
+- Duplicate application prevention
+- Internal API key authentication
+- Secure session verification
+- Application status validation
+- Soft deletion of job vacancies
 
-### API Endpoints
-| Method | Endpoint | Access |
-|---|---|---|
-| GET | /api/users/profile | Authenticated user |
-| POST | /api/users/profile | Profile owner |
-| POST | /api/auth/password | Authenticated user |
-| GET | /api/auth/accounts | Administrator |
-| POST | /api/auth/role | Administrator |
+### Database Structure
+- getjobs_db.jobs
+- getjobs_db.applications
+
+Existing installations must execute
+database/recruitment-migration.sql once.
+
+New installations use the updated database/schema.sql.
 
 ### Running the Application
-Terminal 1: npm run start:auth
 
-Terminal 2: npm run start:users
+Terminal 1:
+npm run start:auth
 
-Terminal 3: npm start
+Terminal 2:
+npm run start:users
+
+Terminal 3:
+npm run start:recruitment
+
+Terminal 4:
+npm start
 
 ### Current Limitations
 - Local development environment only
-- HTTPS implementation pending
-- Profile fields currently limited to phone and bio
-- Employer recruitment features will be implemented
-  in Version 1.6.0
+- Resume upload will be implemented in Version 0.7.0
+- Applicants are identified by account ID in the employer view
+- HTTPS configuration is pending

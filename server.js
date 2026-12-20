@@ -2,7 +2,6 @@ require('dotenv').config();
 
 const express = require('express');
 const path = require('path');
-const db = require('./config/db');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -22,66 +21,6 @@ app.get('/', (req, res) => {
     );
 });
 
-// Database connection test
-app.get('/api/health', async (req, res) => {
-    try {
-        await db.execute('SELECT 1');
-
-        res.json({
-            status: 'ok',
-            database: 'connected'
-        });
-
-    } catch (error) {
-
-        console.error('Database error:', error.code);
-
-        res.status(503).json({
-            message: 'Database unavailable'
-        });
-    }
-});
-
-// Retrieve and search jobs
-app.get('/api/jobs', async (req, res) => {
-    try {
-
-        const search = req.query.search ?? '';
-
-        // Validate user input
-        if (typeof search !== 'string' ||
-            search.length > 100) {
-
-            return res.status(400).json({
-                message: 'Invalid search keyword'
-            });
-        }
-
-        const keyword = '%' + search.trim() + '%';
-
-        // Parameterized SQL query
-        const [jobs] = await db.execute(
-            `SELECT id, title, company,
-                    location, salary, type
-             FROM jobs
-             WHERE title LIKE ?
-                OR company LIKE ?
-                OR location LIKE ?
-             ORDER BY id DESC`,
-            [keyword, keyword, keyword]
-        );
-
-        res.json(jobs);
-
-    } catch (error) {
-
-        console.error('Job API error:', error.code);
-
-        res.status(500).json({
-            message: 'Unable to retrieve jobs'
-        });
-    }
-});
 
 // User Management API gateway
 app.all(
@@ -162,6 +101,115 @@ app.all(
         }
     }
 );
+
+
+// Recruitment API Gateway
+
+async function recruitmentProxy(req, res) {
+
+    try {
+
+        // Protect state-changing requests
+        if (req.method !== 'GET') {
+
+            const origin = req.get('origin');
+
+            if (
+                origin &&
+                ![
+                    `http://localhost:${PORT}`,
+                    `http://127.0.0.1:${PORT}`
+                ].includes(origin)
+            ) {
+                return res.status(403).json({
+                    message: 'Invalid request origin'
+                });
+            }
+
+            if (
+                req.get('x-getjobs-request') !== '1' ||
+                !req.is('application/json')
+            ) {
+                return res.status(403).json({
+                    message: 'Invalid request'
+                });
+            }
+        }
+
+        const requestURL = new URL(
+            req.originalUrl,
+            'http://localhost'
+        );
+
+        const servicePath = req.path.slice(4);
+
+        const response = await fetch(
+            `http://127.0.0.1:${process.env.RECRUITMENT_PORT || 3003}`
+            + servicePath + requestURL.search,
+            {
+                method: req.method,
+
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-internal-key':
+                        process.env.RECRUITMENT_INTERNAL_KEY,
+                    'Cookie': req.headers.cookie || ''
+                },
+
+                body: req.method === 'GET'
+                    ? undefined
+                    : JSON.stringify(req.body || {}),
+
+                signal: AbortSignal.timeout(10000)
+            }
+        );
+
+        res.set('Cache-Control', 'no-store');
+
+        res.status(response.status).json(
+            await response.json()
+        );
+
+    } catch (error) {
+
+        res.status(503).json({
+            message: 'Recruitment Service unavailable'
+        });
+    }
+}
+
+const recruitmentJSON = express.json({
+    limit: '16kb'
+});
+
+// Public endpoints
+app.get('/api/health', recruitmentProxy);
+app.get('/api/jobs', recruitmentProxy);
+
+// Employer endpoints
+app.get('/api/jobs/mine', recruitmentProxy);
+
+app.post('/api/jobs',
+    recruitmentJSON, recruitmentProxy);
+
+app.put('/api/jobs/:id',
+    recruitmentJSON, recruitmentProxy);
+
+app.delete('/api/jobs/:id',
+    recruitmentJSON, recruitmentProxy);
+
+app.get('/api/jobs/:id/applications',
+    recruitmentProxy);
+
+app.patch('/api/applications/:id/status',
+    recruitmentJSON, recruitmentProxy);
+
+// Applicant endpoints
+app.post('/api/jobs/:id/apply',
+    recruitmentJSON, recruitmentProxy);
+
+app.get('/api/applications/me',
+    recruitmentProxy);
 
 // Start server
 app.listen(PORT, '127.0.0.1', () => {

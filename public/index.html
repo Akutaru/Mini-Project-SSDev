@@ -9,75 +9,122 @@
 
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="with-sidebar">
 
     <!-- Navigation Bar -->
-    <header>
-        <nav class="navbar">
-            <a href="/" class="logo">Get<span>JOBS</span></a>
+    
+    <aside class="sidebar">
 
-            <ul class="nav-links">
-                <li><a href="/">Home</a></li>
-                <li><a href="#jobs">Find Jobs</a></li>
-                <li><a href="#about">About Us</a></li>
-                <li>
-                    <button id="loginBtn" class="login-btn">
-                        Login
-                    </button>
-                </li>
-            </ul>
+        <a href="/" class="sidebar-logo">
+            Get<span>JOBS</span>
+        </a>
+
+        <nav class="sidebar-nav">
+
+            <p class="sidebar-label">Navigation</p>
+
+            <a href="/" class="sidebar-link active">
+                Home
+            </a>
+
+            <a href="/#jobs" class="sidebar-link">
+                Find Jobs
+            </a>
+
+            <a href="/#about" class="sidebar-link">
+                About Us
+            </a>
+
+            <a href="/dashboard.html"
+            id="dashboardNav"
+            class="sidebar-link" hidden>
+                Dashboard
+            </a>
+
+            <div id="applicantNav" hidden>
+
+                <p class="sidebar-label">Recruitment</p>
+
+                <a href="/dashboard.html#apply-job"
+                class="sidebar-link">
+                    Apply for a Job
+                </a>
+
+                <a href="/dashboard.html#my-applications"
+                class="sidebar-link">
+                    My Applications
+                </a>
+
+            </div>
+
         </nav>
-    </header>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <p class="hero-label">Your career starts here</p>
+        <div class="sidebar-account">
 
-        <h1>Find Your Next Dream Job.</h1>
+            <p id="sidebarWelcome"></p>
 
-        <p>
-            Discover opportunities and connect with
-            employers across Malaysia.
-        </p>
+            <p id="sidebarRole"></p>
 
-        <form id="searchForm" class="search-box">
-            <input
-                type="text"
-                id="searchInput"
-                placeholder="Job title, company or location"
-                aria-label="Search jobs"
-                maxlength="100"
-            >
+            <button id="loginBtn">
+                Login
+            </button>
 
-            <button type="submit">Search Jobs</button>
-        </form>
-    </section>
+        </div>
 
-    <!-- Job Listings -->
-    <section class="jobs-section" id="jobs">
-        <h2>Latest Job Opportunities</h2>
+    </aside>
 
-        <p id="jobCount"></p>
+    <div class="page-content">
 
-        <div id="jobList" class="job-container"></div>
-    </section>
+        <!-- Hero Section -->
+        <section class="hero">
+            <p class="hero-label">Your career starts here</p>
 
-    <!-- About Section -->
-    <section class="about-section" id="about">
-        <h2>About GetJOBS</h2>
+            <h1>Find Your Next Dream Job.</h1>
 
-        <p>
-            GetJOBS is a secure online recruitment platform
-            that connects job applicants with employers.
-        </p>
-    </section>
+            <p>
+                Discover opportunities and connect with
+                employers across Malaysia.
+            </p>
 
-    <!-- Footer -->
-    <footer>
-        <p>2026 GetJOBS. All rights reserved.</p>
-        <p>Secure Software Development Project - IKB21503</p>
-    </footer>
+            <form id="searchForm" class="search-box">
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Job title, company or location"
+                    aria-label="Search jobs"
+                    maxlength="100"
+                >
 
+                <button type="submit">Search Jobs</button>
+            </form>
+        </section>
+
+        <!-- Job Listings -->
+        <section class="jobs-section" id="jobs">
+            <h2>Latest Job Opportunities</h2>
+
+            <p id="jobCount"></p>
+
+            <div id="jobList" class="job-container"></div>
+        </section>
+
+        <!-- About Section -->
+        <section class="about-section" id="about">
+            <h2>About GetJOBS</h2>
+
+            <p>
+                GetJOBS is a secure online recruitment platform
+                that connects job applicants with employers.
+            </p>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p>2026 GetJOBS. All rights reserved.</p>
+            <p>Secure Software Development Project - IKB21503</p>
+        </footer>
+    </div>
+    
     <script src="script.js"></script>
 
 </body>
