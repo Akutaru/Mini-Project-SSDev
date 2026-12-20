@@ -1,62 +1,67 @@
+## Version 0.7.0 — Secure File Upload Microservice
 
-## Version 0.6.0: Recruitment Microservice and Job Application Management
+### Features
 
-### Implemented Features
-- Independent Recruitment Microservice on port 3003
-- Employer job vacancy management
-- Create, retrieve, update and close job vacancies
-- Applicant job application submission
-- Cover letter submission
-- Application status tracking
-- Employer application management
-- Integration with authentication and user management
+- Applicant resume management
+- PDF resume upload
+- Resume replacement and deletion
+- Authenticated resume download
+- File ownership verification
+- Private file storage
+- Dashboard sidebar integration
+
+### File Upload Microservice
+
+Port: 3004
+
+The file upload microservice manages applicant resumes
+independently from the authentication, user management
+and recruitment microservices.
 
 ### Technologies Used
-- Node.js
+
 - Express.js
-- MySQL
-- MySQL2
-- REST API
-- HTML, CSS and JavaScript
-- Postman for API testing
+- Express Raw Middleware
+- Node.js File System
+- Node.js Path
+- Node.js Crypto
+- Express Rate Limit
+- Fetch API
 
-### Security Implementations
-- Role-Based Access Control
-- Resource ownership verification
-- IDOR prevention
-- Parameterized SQL queries
-- Server-side input validation
-- Duplicate application prevention
-- Internal API key authentication
-- Secure session verification
-- Application status validation
-- Soft deletion of job vacancies
+### Security Features
 
-### Database Structure
-- getjobs_db.jobs
-- getjobs_db.applications
+- Session-based authentication
+- Role-based access control
+- File ownership verification
+- PDF file signature validation
+- Maximum file size of 5 MB
+- Server-controlled filenames
+- Private file storage
+- Internal service authentication
+- Request rate limiting
+- CSRF protection
 
-Existing installations must execute
-database/recruitment-migration.sql once.
+### REST API Endpoints
 
-New installations use the updated database/schema.sql.
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/files/resume | Retrieve resume information |
+| POST | /api/files/resume | Upload or replace resume |
+| GET | /api/files/resume/download | Download resume |
+| DELETE | /api/files/resume | Delete resume |
 
-### Running the Application
+### Start File Upload Microservice
 
-Terminal 1:
-npm run start:auth
+```bash
+npm run start:files
+```
 
-Terminal 2:
-npm run start:users
+Uploaded resumes are stored in `data/resumes/`.
 
-Terminal 3:
-npm run start:recruitment
+The storage directory is automatically created when
+the file upload microservice starts and is excluded
+from Git version control.
 
-Terminal 4:
-npm start
-
-### Current Limitations
-- Local development environment only
-- Resume upload will be implemented in Version 0.7.0
-- Applicants are identified by account ID in the employer view
-- HTTPS configuration is pending
+Resume access is currently restricted to the owner.
+Malware scanning and HTTPS deployment are planned
+security improvements.

@@ -583,3 +583,218 @@ button[hidden] {
         width: 100%;
     }
 }
+
+/* Resume Management */
+
+.resume-section {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    scroll-margin-top: 25px;
+    border: 1px solid #e2e8f0;
+}
+
+.resume-section h2 {
+    margin-bottom: 10px;
+    color: #123c40;
+}
+
+.resume-description {
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+#resumeForm {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+    max-width: 600px;
+}
+
+#resumeForm label {
+    display: block;
+    font-weight: 600;
+    color: #334155;
+}
+
+#resumeFile {
+    display: block;
+    width: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+    background: #f8fafc;
+    border: 2px dashed #b5c9c7;
+    border-radius: 8px;
+}
+
+#uploadResumeBtn {
+    align-self: flex-start;
+    padding: 12px 22px;
+    border-radius: 8px;
+    background: #008577;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+#uploadResumeBtn:hover {
+    background: #006b60;
+}
+
+.resume-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 20px;
+    border: 1px solid #dce5e8;
+    padding: 18px;
+    border-radius: 8px;
+}
+
+.resume-details[hidden] {
+    display: none;
+}
+
+.resume-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.resume-delete {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#resumeMessage {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+#resumeInfo {
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+#uploadResumeBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Sidebar Role-Based Navigation */
+
+.sidebar #applicantNav,
+.sidebar #employerNav,
+.sidebar #adminNav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+}
+
+.sidebar #applicantNav[hidden],
+.sidebar #employerNav[hidden],
+.sidebar #adminNav[hidden] {
+    display: none;
+}
+
+.sidebar #applicantNav a,
+.sidebar #employerNav a,
+.sidebar #adminNav a {
+    display: block;
+    padding: 14px 16px;
+    color: #e2e8f0;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    line-height: 1.5;
+    transition: background 0.2s ease;
+}
+
+.sidebar #applicantNav a:hover,
+.sidebar #employerNav a:hover,
+.sidebar #adminNav a:hover {
+    background: #008577;
+    color: white;
+}
+
+/* Resume Action Buttons */
+
+.resume-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.resume-actions .resume-download,
+.resume-actions .resume-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background 0.2s ease;
+}
+
+.resume-actions .resume-download {
+    background: #008577;
+    color: #ffffff;
+}
+
+.resume-actions .resume-download:hover {
+    background: #006b60;
+    color: #ffffff;
+}
+
+.resume-actions .resume-delete {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.resume-actions .resume-delete:hover {
+    background: #fecaca;
+}
+
+.resume-actions .resume-download,
+.resume-actions #deleteResumeBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 110px;
+    height: 40px;
+    padding: 0;
+    margin: 0;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    border: none;
+    border-radius: 8px;
+    box-sizing: border-box;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.resume-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}

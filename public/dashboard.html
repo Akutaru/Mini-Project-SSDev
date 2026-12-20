@@ -40,14 +40,16 @@
         <!-- Applicant navigation -->
         <div id="applicantNav" hidden>
 
-            <p class="sidebar-label">Recruitment</p>
+            <a href="#resume">
+                My Resume
+            </a>
 
-            <a href="#apply-job" class="sidebar-link">
+            <a href="#apply-job">
                 Apply for a Job
             </a>
 
-            <a href="#my-applications" class="sidebar-link">
-                My Applications
+            <a href="#my-applications">
+                My Applications - Status
             </a>
 
         </div>
@@ -248,6 +250,66 @@
     <section class="dashboard-card"
             id="applicantSection" hidden>
 
+        <section id="resume" class="resume-section">
+
+            <h2>My Resume</h2>
+
+            <p class="resume-description">
+                Upload your latest resume in PDF format.
+                Maximum file size: 5 MB.
+            </p>
+
+            <form id="resumeForm">
+
+                <label for="resumeFile">
+                    Select Resume
+                </label>
+
+                <input
+                    type="file"
+                    id="resumeFile"
+                    accept=".pdf,application/pdf"
+                    required
+                >
+
+                <button type="submit" id="uploadResumeBtn">
+                    Upload Resume
+                </button>
+
+            </form>
+
+            <p id="resumeMessage" role="status"></p>
+
+            <div id="resumeDetails" class="resume-details" hidden>
+
+                <div>
+                    <strong id="resumeName"></strong>
+                    <p id="resumeInfo"></p>
+                </div>
+
+                <div class="resume-actions">
+
+                    <a
+                        href="/api/files/resume/download"
+                        class="resume-download"
+                    >
+                        Download
+                    </a>
+
+                    <button
+                        type="button"
+                        id="deleteResumeBtn"
+                        class="resume-delete"
+                    >
+                        Delete
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>    
+
         <h2 id="apply-job">Apply for a Job</h2>
 
         <form id="applicationForm">
@@ -279,6 +341,7 @@
 
     <script src="dashboard.js"></script>
     <script src="recruitment.js"></script>
+    <script src="resume.js"></script>
 
 </body>
 </html>

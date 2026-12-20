@@ -401,6 +401,7 @@ async function loadRecruitment() {
 
             await loadAvailableJobs();
             await loadMyApplications();
+            await loadResume();
         }
 
     } catch (error) {

@@ -313,3 +313,204 @@ app.all('/api/auth/:action',
         });
     }
 });
+
+// File Upload Microservice
+
+const FILE_PORT = Number(process.env.FILE_PORT || 3004);
+
+const fileRateLimit =
+    require('express-rate-limit').rateLimit;
+
+const fileLimiter = fileRateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        message: 'Too many file requests. Try again later.'
+    }
+});
+
+const fileBodyParser = express.raw({
+    type: 'application/pdf',
+    limit: 5 * 1024 * 1024,
+    inflate: false
+});
+
+app.use('/api/files', fileLimiter);
+
+// Protect file-changing requests
+
+function protectFileRequest(req, res, next) {
+
+    const origin = req.headers.origin;
+
+    const allowedOrigins = [
+        `http://localhost:${PORT}`,
+        `http://127.0.0.1:${PORT}`
+    ];
+
+    if (origin && !allowedOrigins.includes(origin)) {
+
+        return res.status(403).json({
+            message: 'Invalid request origin'
+        });
+
+    }
+
+    if (req.headers['x-getjobs-request'] !== '1') {
+
+        return res.status(403).json({
+            message: 'Invalid request'
+        });
+
+    }
+
+    next();
+
+}
+
+// Parse file upload requests
+
+function parseFileUpload(req, res, next) {
+
+    if (!req.is('application/pdf')) {
+
+        return res.status(415).json({
+            message: 'Only PDF files are allowed'
+        });
+
+    }
+
+    fileBodyParser(req, res, (error) => {
+
+        if (error) {
+
+            return res.status(error.status || 400).json({
+                message: error.status === 413
+                    ? 'Maximum file size is 5 MB'
+                    : 'Invalid upload request'
+            });
+
+        }
+
+        if (!Buffer.isBuffer(req.body)) {
+
+            return res.status(400).json({
+                message: 'No PDF file provided'
+            });
+
+        }
+
+        next();
+
+    });
+
+}
+
+// Forward requests to file microservice
+
+async function fileProxy(req, res, endpoint) {
+
+    try {
+
+        const headers = {
+            'x-internal-key': process.env.FILE_INTERNAL_KEY,
+            cookie: req.headers.cookie || ''
+        };
+
+        const options = {
+            method: req.method,
+            headers,
+            signal: AbortSignal.timeout(15000)
+        };
+
+        if (req.method === 'POST') {
+
+            headers['Content-Type'] = 'application/pdf';
+
+            options.body = req.body;
+
+        }
+
+        const response = await fetch(
+            `http://127.0.0.1:${FILE_PORT}${endpoint}`,
+            options
+        );
+
+        const contentType = response.headers.get(
+            'content-type'
+        );
+
+        const disposition = response.headers.get(
+            'content-disposition'
+        );
+
+        if (contentType) {
+
+            res.set('Content-Type', contentType);
+
+        }
+
+        if (disposition) {
+
+            res.set('Content-Disposition', disposition);
+
+        }
+
+        res.set('Cache-Control', 'no-store');
+
+        res.set('X-Content-Type-Options', 'nosniff');
+
+        const body = Buffer.from(
+            await response.arrayBuffer()
+        );
+
+        res.status(response.status).send(body);
+
+    } catch (error) {
+
+        console.error('File service unavailable');
+
+        res.status(503).json({
+            message: 'File service unavailable'
+        });
+
+    }
+
+}
+
+// File Upload REST API
+
+app.get('/api/files/resume', (req, res) => {
+
+    return fileProxy(req, res, '/resume');
+
+});
+
+app.post(
+    '/api/files/resume',
+    protectFileRequest,
+    parseFileUpload,
+    (req, res) => {
+
+        return fileProxy(req, res, '/resume');
+
+    }
+);
+
+app.get('/api/files/resume/download', (req, res) => {
+
+    return fileProxy(req, res, '/resume/download');
+
+});
+
+app.delete(
+    '/api/files/resume',
+    protectFileRequest,
+    (req, res) => {
+
+        return fileProxy(req, res, '/resume');
+
+    }
+);
