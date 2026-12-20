@@ -9,7 +9,8 @@
     "start:auth": "node services/auth/server.js",
     "start:users": "node services/users/server.js",
     "start:recruitment": "node services/recruitment/server.js",
-    "start:files": "node services/files/server.js"
+    "start:files": "node services/files/server.js",
+    "start:audit": "node services/audit/server.js"
   },
   "keywords": [],
   "author": "",

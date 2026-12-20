@@ -4,6 +4,7 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs/promises');
 const crypto = require('crypto');
+const { auditTrail } = require('../../config/audit');
 
 const app = express();
 
@@ -25,6 +26,7 @@ if (!process.env.FILE_INTERNAL_KEY ||
 }
 
 app.disable('x-powered-by');
+app.use(auditTrail('files'));
 
 // Only allow requests from the API gateway
 

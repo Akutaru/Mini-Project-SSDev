@@ -98,7 +98,13 @@ async function loadProfile() {
             document.getElementById('adminSection').hidden =
                 false;
 
+            document.getElementById('auditSection').hidden =
+                false;
+
             await loadUsers();
+
+            await loadAuditLogs();
+
         }
 
     } catch (error) {
@@ -211,6 +217,13 @@ async function loadUsers() {
     try {
 
         const users = await apiRequest('/api/auth/accounts');
+
+        auditUserNames = new Map(
+            users.map(user => [
+                Number(user.id),
+                user.full_name
+            ])
+        );
 
         const userList = document.getElementById('userList');
 

@@ -920,3 +920,217 @@ button[hidden] {
     height: 40px;
     padding: 0 16px;
 }
+
+/* Security Monitoring Dashboard */
+
+#auditSection {
+    scroll-margin-top: 25px;
+}
+
+.audit-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.audit-header h2 {
+    margin-bottom: 5px;
+}
+
+.audit-header p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+#refreshAuditBtn {
+    margin: 0;
+    background: #008577;
+    border-radius: 8px;
+}
+
+.audit-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.audit-stat {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 18px;
+    border-radius: 10px;
+}
+
+.audit-stat p {
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 0;
+}
+
+.audit-stat strong {
+    display: block;
+    font-size: 30px;
+    margin-top: 8px;
+    color: #143d3a;
+}
+
+.audit-success {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+.audit-success strong {
+    color: #15803d;
+}
+
+.audit-warning {
+    background: #fff7ed;
+    border-color: #fed7aa;
+}
+
+.audit-warning strong {
+    color: #c2410c;
+}
+
+.audit-danger {
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+
+.audit-danger strong {
+    color: #b91c1c;
+}
+
+.audit-table-wrapper {
+    overflow-x: auto;
+    margin-top: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.audit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.audit-table th {
+    background: #143d3a;
+    color: white;
+    padding: 12px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.audit-table td {
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.audit-table tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.audit-table tbody tr:hover {
+    background: #edf7f3;
+}
+
+.audit-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-success {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status-warning {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.status-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+#auditMessage {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+@media (max-width: 1000px) {
+
+    .audit-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 500px) {
+
+    .audit-stats {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* Audit Log Pagination */
+
+.audit-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.audit-pagination button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 120px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    background: #008577;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.audit-pagination button:hover:not(:disabled) {
+    background: #006b60;
+}
+
+.audit-pagination button:disabled {
+    background: #e2e8f0;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+#auditPageInfo {
+    font-size: 14px;
+    font-weight: 600;
+    color: #143d3a;
+}
+
+#auditRecordInfo {
+    font-size: 13px;
+    color: #64748b;
+    text-align: center;
+    margin-top: 15px;
+}

@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const cookieParser = require('cookie-parser');
 const { rateLimit } = require('express-rate-limit');
 const db = require('./db');
+const { auditTrail } = require('../../config/audit');
 
 const app = express();
 const PORT = Number(process.env.AUTH_PORT) || 3001;
@@ -18,6 +19,7 @@ if (!INTERNAL_KEY || INTERNAL_KEY.length < 32) {
 }
 
 app.disable('x-powered-by');
+app.use(auditTrail('auth'));
 app.use(express.json({ limit: '16kb' }));
 app.use(cookieParser());
 
@@ -97,7 +99,7 @@ app.post('/register', authLimiter, async (req, res) => {
 
         const passwordHash = await bcrypt.hash(password, 12);
 
-        await db.execute(
+        const [result] = await db.execute(
             `INSERT INTO users
             (full_name, email, password_hash, role)
             VALUES (?, ?, ?, ?)`,
@@ -109,6 +111,7 @@ app.post('/register', authLimiter, async (req, res) => {
             ]
         );
 
+        req.auditActorId = result.insertId;
         res.status(201).json({
             message: 'Registration successful'
         });
@@ -190,6 +193,7 @@ app.post('/login', authLimiter, async (req, res) => {
             maxAge: 30 * 60 * 1000
         });
 
+        req.auditActorId = user.id;
         res.json({
             message: 'Login successful',
             full_name: user.full_name,
@@ -242,30 +246,66 @@ app.get('/me', async (req, res) => {
 });
 
 // Logout
+// Logout
+
 app.post('/logout', async (req, res) => {
+
     try {
 
         const token = req.cookies.getjobs_session;
 
         if (typeof token === 'string') {
-            await db.execute(
-                'DELETE FROM sessions WHERE token_hash = ?',
-                [hashToken(token)]
+
+            const tokenHash = hashToken(token);
+
+            const [sessions] = await db.execute(
+
+                `SELECT user_id
+                 FROM sessions
+                 WHERE token_hash = ?
+                 AND expires_at > UTC_TIMESTAMP()`,
+
+                [tokenHash]
+
             );
+
+            if (sessions.length > 0) {
+
+                req.auditActorId = sessions[0].user_id;
+
+            }
+
+            await db.execute(
+
+                'DELETE FROM sessions WHERE token_hash = ?',
+
+                [tokenHash]
+
+            );
+
         }
 
-        res.clearCookie('getjobs_session', cookieOptions);
+        res.clearCookie(
+            'getjobs_session',
+            cookieOptions
+        );
 
         res.json({
+
             message: 'Logout successful'
+
         });
 
     } catch (error) {
 
         res.status(500).json({
+
             message: 'Logout failed'
+
         });
+
     }
+
 });
 
 // Verify active session
@@ -404,6 +444,8 @@ app.post(
             );
 
             await connection.commit();
+            
+            req.auditTargetId = user_id;
 
             res.json({
                 message: 'User role updated successfully'

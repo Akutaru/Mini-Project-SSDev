@@ -83,6 +83,10 @@
                 User Management
             </a>
 
+            <a href="#auditSection" class="sidebar-link">
+                Security Monitoring
+            </a>
+
         </div>
 
         <p class="sidebar-label">Account</p>
@@ -177,15 +181,122 @@
 
         </section>
 
-        <!-- Administrator only -->
+        <!-- Administrator User Management -->
+
         <section class="dashboard-card"
-                 id="adminSection" hidden>
+                id="adminSection" hidden>
 
             <h2>User Management</h2>
 
             <div id="userList"></div>
 
             <p id="adminMessage" role="status"></p>
+
+        </section>
+
+        <!-- Administrator Security Monitoring -->
+
+        <section class="dashboard-card"
+                id="auditSection" hidden>
+
+            <div class="audit-header">
+
+                <div>
+
+                    <h2>Security Monitoring</h2>
+
+                    <p>Activity and security events — last 24 hours</p>
+
+                </div>
+
+                <button type="button" id="refreshAuditBtn">
+                    Refresh Logs
+                </button>
+
+            </div>
+
+            <div class="audit-stats">
+
+                <div class="audit-stat">
+
+                    <p>Total Events</p>
+
+                    <strong id="totalEvents">0</strong>
+
+                </div>
+
+                <div class="audit-stat audit-success">
+
+                    <p>Successful Events</p>
+
+                    <strong id="successfulEvents">0</strong>
+
+                </div>
+
+                <div class="audit-stat audit-warning">
+
+                    <p>Failed Logins</p>
+
+                    <strong id="failedLogins">0</strong>
+
+                </div>
+
+                <div class="audit-stat audit-danger">
+
+                    <p>Access Denied</p>
+
+                    <strong id="accessDenied">0</strong>
+
+                </div>
+
+            </div>
+
+            <h3>Recent Audit Logs</h3>
+
+            <div class="audit-table-wrapper">
+
+                <table class="audit-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Date and Time</th>
+                            <th>Service</th>
+                            <th>Action</th>
+                            <th>Actor</th>
+                            <th>Affected Resource</th>
+                            <th>Status</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="auditLogList"></tbody>
+
+                </table>
+
+            </div>
+
+            <div class="audit-pagination">
+
+                <button type="button" id="previousAuditBtn">
+                    &larr; Previous
+                </button>
+
+                <span id="auditPageInfo">
+                    Page 1 of 1
+                </span>
+
+                <button type="button" id="nextAuditBtn">
+                    Next &rarr;
+                </button>
+
+            </div>
+
+            <p id="auditRecordInfo"></p>
+            
+            <p id="auditMessage" role="status"></p>
 
         </section>
 
@@ -376,8 +487,6 @@
 
         </section>
 
-        </form>
-
         <h2 id="my-applications">My Applications - Status</h2>
 
         <div id="myApplications"></div>
@@ -389,9 +498,10 @@
     </main>
 </div>
 
+    <script src="audit.js"></script>
     <script src="dashboard.js"></script>
-    <script src="recruitment.js"></script>
     <script src="resume.js"></script>
+    <script src="recruitment.js"></script>
 
 </body>
 </html>

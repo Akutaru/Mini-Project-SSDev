@@ -3,6 +3,7 @@ require('dotenv').config();
 
 const express = require('express');
 const db = require('./db');
+const { auditTrail } = require('../../config/audit');
 
 const app = express();
 const PORT = Number(process.env.USER_PORT) || 3002;
@@ -14,6 +15,7 @@ if (!INTERNAL_KEY || INTERNAL_KEY.length < 32) {
 }
 
 app.disable('x-powered-by');
+app.use(auditTrail('users'));
 app.use(express.json({ limit: '16kb' }));
 
 // Internal API protection
