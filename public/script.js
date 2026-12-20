@@ -140,6 +140,15 @@ async function checkSession() {
 
         loginButton.before(welcome);
 
+        const dashboardLink = document.createElement('a');
+
+        dashboardLink.href = '/dashboard.html';
+
+        dashboardLink.textContent = 'Dashboard';
+
+        welcome.before(dashboardLink);
+        welcome.style.margin = '0 12px';
+
         loginButton.textContent = 'Logout';
 
         loginButton.onclick = async function () {

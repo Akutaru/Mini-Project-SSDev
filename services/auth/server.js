@@ -268,6 +268,290 @@ app.post('/logout', async (req, res) => {
     }
 });
 
+// Verify active session
+async function requireSession(req, res, next) {
+
+    try {
+
+        const token = req.cookies.getjobs_session;
+
+        if (typeof token !== 'string') {
+            return res.status(401).json({
+                message: 'Not authenticated'
+            });
+        }
+
+        const [users] = await db.execute(
+            `SELECT u.id, u.full_name, u.email, u.role
+             FROM sessions s
+             JOIN users u ON s.user_id = u.id
+             WHERE s.token_hash = ?
+             AND s.expires_at > UTC_TIMESTAMP()`,
+            [hashToken(token)]
+        );
+
+        if (users.length === 0) {
+            return res.status(401).json({
+                message: 'Session expired'
+            });
+        }
+
+        req.user = users[0];
+
+        next();
+
+    } catch (error) {
+
+        res.status(500).json({
+            message: 'Unable to verify session'
+        });
+    }
+}
+
+// Role-Based Access Control
+function requireRole(...allowedRoles) {
+
+    return (req, res, next) => {
+
+        if (
+            !req.user ||
+            !allowedRoles.includes(req.user.role)
+        ) {
+            return res.status(403).json({
+                message: 'Access denied'
+            });
+        }
+
+        next();
+    };
+}
+
+// Administrator: retrieve registered accounts
+app.get(
+    '/accounts',
+    requireSession,
+    requireRole('admin'),
+    async (req, res) => {
+
+        try {
+
+            const [users] = await db.execute(
+                `SELECT id, full_name, email,
+                        role, created_at
+                 FROM users
+                 ORDER BY id DESC`
+            );
+
+            res.json(users);
+
+        } catch (error) {
+
+            res.status(500).json({
+                message: 'Unable to retrieve accounts'
+            });
+        }
+    }
+);
+
+// Administrator: update user role
+app.post(
+    '/role',
+    requireSession,
+    requireRole('admin'),
+    async (req, res) => {
+
+        const { user_id, role } = req.body || {};
+
+        if (
+            !Number.isSafeInteger(user_id) ||
+            user_id <= 0 ||
+            user_id === req.user.id ||
+            !['applicant', 'employer'].includes(role)
+        ) {
+            return res.status(400).json({
+                message: 'Invalid role modification'
+            });
+        }
+
+        let connection;
+
+        try {
+
+            connection = await db.getConnection();
+
+            await connection.beginTransaction();
+
+            const [result] = await connection.execute(
+                `UPDATE users
+                 SET role = ?
+                 WHERE id = ?
+                 AND role != 'admin'`,
+                [role, user_id]
+            );
+
+            if (result.affectedRows === 0) {
+
+                await connection.rollback();
+
+                return res.status(404).json({
+                    message: 'Account unavailable'
+                });
+            }
+
+            await connection.execute(
+                'DELETE FROM sessions WHERE user_id = ?',
+                [user_id]
+            );
+
+            await connection.commit();
+
+            res.json({
+                message: 'User role updated successfully'
+            });
+
+        } catch (error) {
+
+            if (connection) {
+                await connection.rollback().catch(() => {});
+            }
+
+            res.status(500).json({
+                message: 'Unable to modify role'
+            });
+
+        } finally {
+
+            if (connection) {
+                connection.release();
+            }
+        }
+    }
+);
+
+
+const passwordLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    message: {
+        message: 'Too many password change attempts'
+    }
+});
+
+app.post(
+    '/password',
+    requireSession,
+    passwordLimiter,
+    async (req, res) => {
+
+        const { current_password, new_password } =
+            req.body || {};
+
+        if (
+            typeof current_password !== 'string' ||
+            Buffer.byteLength(current_password, 'utf8') > 72 ||
+            typeof new_password !== 'string' ||
+            new_password.length < 12 ||
+            Buffer.byteLength(new_password, 'utf8') > 72 ||
+            !/[A-Z]/.test(new_password) ||
+            !/[a-z]/.test(new_password) ||
+            !/[0-9]/.test(new_password) ||
+            !/[^a-zA-Z0-9]/.test(new_password) ||
+            current_password === new_password
+        ) {
+
+            return res.status(400).json({
+                message: 'Invalid new password'
+            });
+        }
+
+        let connection;
+
+        try {
+
+            connection = await db.getConnection();
+
+            await connection.beginTransaction();
+
+            const [users] = await connection.execute(
+                `SELECT password_hash
+                 FROM users
+                 WHERE id = ?
+                 FOR UPDATE`,
+                [req.user.id]
+            );
+
+            if (users.length === 0) {
+
+                await connection.rollback();
+
+                return res.status(401).json({
+                    message: 'Account unavailable'
+                });
+            }
+
+            const validPassword = await bcrypt.compare(
+                current_password,
+                users[0].password_hash
+            );
+
+            if (!validPassword) {
+
+                await connection.rollback();
+
+                return res.status(403).json({
+                    message: 'Incorrect current password'
+                });
+            }
+
+            const passwordHash = await bcrypt.hash(
+                new_password,
+                12
+            );
+
+            await connection.execute(
+                `UPDATE users
+                 SET password_hash = ?
+                 WHERE id = ?`,
+                [passwordHash, req.user.id]
+            );
+
+            // Invalidate all existing sessions
+            await connection.execute(
+                'DELETE FROM sessions WHERE user_id = ?',
+                [req.user.id]
+            );
+
+            await connection.commit();
+
+            res.clearCookie(
+                'getjobs_session',
+                cookieOptions
+            );
+
+            res.json({
+                message: 'Password changed. Please log in again.'
+            });
+
+        } catch (error) {
+
+            if (connection) {
+                await connection.rollback().catch(() => {});
+            }
+
+            res.status(500).json({
+                message: 'Unable to change password'
+            });
+
+        } finally {
+
+            if (connection) {
+                connection.release();
+            }
+        }
+    }
+);
+
+
 // Generic error handler
 app.use((error, req, res, next) => {
     res.status(error.status === 400 ? 400 : 500).json({

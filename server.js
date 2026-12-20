@@ -83,6 +83,86 @@ app.get('/api/jobs', async (req, res) => {
     }
 });
 
+// User Management API gateway
+app.all(
+    '/api/users/profile',
+    express.json({ limit: '16kb' }),
+    async (req, res) => {
+
+        try {
+
+            if (!['GET', 'POST'].includes(req.method)) {
+
+                return res.status(405).json({
+                    message: 'Method not allowed'
+                });
+            }
+
+            if (req.method === 'POST') {
+
+                const origin = req.get('origin');
+
+                if (
+                    origin &&
+                    ![
+                        `http://localhost:${PORT}`,
+                        `http://127.0.0.1:${PORT}`
+                    ].includes(origin)
+                ) {
+
+                    return res.status(403).json({
+                        message: 'Invalid request origin'
+                    });
+                }
+
+                if (
+                    req.get('x-getjobs-request') !== '1' ||
+                    !req.is('application/json')
+                ) {
+
+                    return res.status(403).json({
+                        message: 'Invalid request'
+                    });
+                }
+            }
+
+            const response = await fetch(
+                `http://127.0.0.1:${process.env.USER_PORT || 3002}/profile`,
+                {
+
+                    method: req.method,
+
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-internal-key':
+                            process.env.USER_INTERNAL_KEY,
+
+                        'Cookie': req.headers.cookie || ''
+                    },
+
+                    body: req.method === 'POST'
+                        ? JSON.stringify(req.body || {})
+                        : undefined,
+
+                    signal: AbortSignal.timeout(10000)
+                }
+            );
+
+            const data = await response.json();
+
+            res.set('Cache-Control', 'no-store');
+
+            res.status(response.status).json(data);
+
+        } catch (error) {
+
+            res.status(503).json({
+                message: 'User Management Service unavailable'
+            });
+        }
+    }
+);
+
 // Start server
 app.listen(PORT, '127.0.0.1', () => {
 
@@ -103,7 +183,10 @@ app.all('/api/auth/:action',
             register: 'POST',
             login: 'POST',
             logout: 'POST',
-            me: 'GET'
+            me: 'GET',
+            password: 'POST',
+            accounts: 'GET',
+            role: 'POST'
         };
 
         const action = req.params.action;

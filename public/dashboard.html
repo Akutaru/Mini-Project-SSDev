@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - GetJOBS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <nav class="navbar">
+
+            <a href="/" class="logo">Get<span>JOBS</span></a>
+
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <button id="logoutBtn">Logout</button>
+            </div>
+
+        </nav>
+    </header>
+
+    <main class="dashboard">
+
+        <section class="dashboard-header">
+            <h1>My Dashboard</h1>
+            <p id="welcomeMessage">Loading profile...</p>
+            <span id="userRole" class="job-type"></span>
+        </section>
+
+        <section class="dashboard-card">
+
+            <h2>Personal Profile</h2>
+
+            <form id="profileForm">
+
+                <label>Full Name</label>
+                <input id="fullName" type="text" readonly>
+
+                <label>Email</label>
+                <input id="email" type="email" readonly>
+
+                <label>Phone Number</label>
+                <input id="phone" type="tel" maxlength="20">
+
+                <label>Bio</label>
+                <textarea id="bio" maxlength="500"
+                          rows="4"></textarea>
+
+                <button type="submit">Save Profile</button>
+
+            </form>
+
+            <p id="profileMessage" role="status"></p>
+
+        </section>
+
+        <section class="dashboard-card">
+
+            <h2>Change Password</h2>
+
+            <form id="passwordForm">
+
+                <label>Current Password</label>
+                <input type="password" id="currentPassword"
+                       autocomplete="current-password"
+                       required>
+
+                <label>New Password</label>
+                <input type="password" id="newPassword"
+                       autocomplete="new-password"
+                       minlength="12" required>
+
+                <label>Confirm New Password</label>
+                <input type="password" id="confirmPassword"
+                       autocomplete="new-password"
+                       minlength="12" required>
+
+                <button type="submit">Change Password</button>
+
+            </form>
+
+            <p id="passwordMessage" role="status"></p>
+
+        </section>
+
+        <!-- Administrator only -->
+        <section class="dashboard-card"
+                 id="adminSection" hidden>
+
+            <h2>User Management</h2>
+
+            <div id="userList"></div>
+
+            <p id="adminMessage" role="status"></p>
+
+        </section>
+
+    </main>
+
+    <script src="dashboard.js"></script>
+
+</body>
+</html>

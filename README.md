@@ -1,137 +1,52 @@
-
-## Version 1.4.0: Authentication Microservice and Secure Session Management
-
-### Overview
-
-This version introduces an independent authentication
-microservice responsible for user registration, login,
-logout and session management.
-
-The authentication service communicates with the main
-GetJOBS application through an API gateway and uses
-a separate MySQL database.
+## Version 1.5.0: User Management and Role-Based Access Control
 
 ### Implemented Features
+- Independent User Management Service on port 3002
+- Dedicated user management database
+- Authenticated user dashboard
+- Personal profile management
+- Password modification and confirmation
+- Administrator account management
+- Role-Based Access Control (RBAC)
+- Inter-service session verification
 
-- User registration
-- User login and logout
-- Applicant and employer account roles
-- Dedicated authentication microservice
-- Separate authentication database
-- Password hashing using bcrypt
-- Server-side session management
-- Session expiration after 30 minutes
-- Duplicate email prevention
-- Authentication rate limiting
-- Dynamic login and logout navigation
-
-### Microservices Architecture
-
-| Component | Port | Responsibility |
-|---|---|---|
-| Main Application | 3000 | Frontend, job listings and API gateway |
-| Authentication Service | 3001 | Registration, login and session management |
-| MySQL Server | 3306 | Database storage |
-
-### Database Structure
-
-| Database | Table | Purpose |
-|---|---|---|
-| getjobs_db | jobs | Stores job listings |
-| getjobs_auth_db | users | Stores user accounts and password hashes |
-| getjobs_auth_db | sessions | Stores hashed session tokens and expiration dates |
-
-### Technologies Used
-
-- Node.js
-- Express.js
-- MySQL
-- MySQL2
-- Dotenv
-- Bcrypt
-- Cookie Parser
-- Express Rate Limit
-- HTML, CSS and JavaScript
+### Database
+- getjobs_user_db
+- profiles table
 
 ### Security Implementations
-
-| Security Control | Implementation |
-|---|---|
-| Password Protection | Bcrypt hashing with cost factor 12 |
-| Password Validation | Minimum 12 characters with uppercase, lowercase, number and symbol |
-| SQL Injection Prevention | Parameterized SQL queries |
-| Session Security | Randomly generated and hashed session tokens |
-| Session Expiration | 30-minute session lifetime |
-| Cookie Security | HttpOnly and SameSite Strict attributes |
-| Brute Force Protection | Authentication rate limiting |
-| Access Control | Server-side validation of registration roles |
-| Internal API Security | Internal API key verification |
-| CSRF Protection | Origin validation and custom request headers |
-| Database Security | Separate database accounts with limited privileges |
-| Error Handling | Generic error responses |
-| Credential Protection | Environment variables and Git exclusions |
+- Server-side authorization
+- Resource ownership verification
+- IDOR prevention
+- Parameterized SQL queries
+- Administrator-only API endpoints
+- Current password verification
+- Bcrypt password hashing
+- Session invalidation after password changes
+- Session invalidation after role changes
+- Password change rate limiting
+- Least-privilege database permissions
+- Safe DOM manipulation
 
 ### API Endpoints
-
-| Method | Endpoint | Description |
+| Method | Endpoint | Access |
 |---|---|---|
-| POST | /api/auth/register | Register a new account |
-| POST | /api/auth/login | Authenticate a user |
-| GET | /api/auth/me | Retrieve the authenticated user |
-| POST | /api/auth/logout | Invalidate the current session |
-
-### Installation and Configuration
-
-1. Clone the GetJOBS repository.
-2. Install dependencies using npm ci.
-3. Execute database/schema.sql in MySQL.
-4. Execute database/auth-schema.sql in MySQL.
-5. Configure the dedicated recruitment and authentication database accounts.
-6. Copy .env.example to .env.
-7. Configure database credentials and the trusted MySQL public key.
-8. Generate and configure your AUTH_INTERNAL_KEY.
-
-Generate an internal API key:
-
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
+| GET | /api/users/profile | Authenticated user |
+| POST | /api/users/profile | Profile owner |
+| POST | /api/auth/password | Authenticated user |
+| GET | /api/auth/accounts | Administrator |
+| POST | /api/auth/role | Administrator |
 
 ### Running the Application
+Terminal 1: npm run start:auth
 
-Terminal 1 - Authentication Service:
+Terminal 2: npm run start:users
 
-```bash
-node services/auth/server.js
-```
-
-Terminal 2 - Main Application:
-
-```bash
-npm start
-```
-
-Open the application at:
-
-http://localhost:3000
-
-### Security Notes
-
-- Never commit the .env file to GitHub.
-- Never expose the internal API key to the frontend.
-- Passwords and session tokens must not be stored in plaintext.
-- The authentication service listens on the local network interface only.
-- Normal users cannot register as administrators.
-- Use fictional accounts during development and testing.
+Terminal 3: npm start
 
 ### Current Limitations
-
-- The application currently uses HTTP for local development.
-- HTTPS and Secure cookie attributes will be implemented later.
-- Rate limiting currently uses in-memory storage.
-- Password modification and advanced role-based access
-  control will be implemented in Version 1.5.0.
-
-### Version Status
-
-Authentication microservice implemented.
+- Local development environment only
+- HTTPS implementation pending
+- Profile fields currently limited to phone and bio
+- Employer recruitment features will be implemented
+  in Version 1.6.0
