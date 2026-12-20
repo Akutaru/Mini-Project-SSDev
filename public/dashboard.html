@@ -310,21 +310,71 @@
 
         </section>    
 
-        <h2 id="apply-job">Apply for a Job</h2>
+        <section id="apply-job" class="application-section">
 
-        <form id="applicationForm">
+            <h2>Apply for a Job</h2>
 
-            <label for="availableJobs">Select Vacancy</label>
-            <select id="availableJobs" required></select>
+            <form id="applicationForm">
 
-            <label for="coverLetter">Cover Letter</label>
-            <textarea id="coverLetter"
-                    maxlength="2000"
-                    rows="5"></textarea>
+                <div class="application-field">
 
-            <button type="submit">
-                Submit Application
-            </button>
+                    <label for="availableJobs">
+                        Select Vacancy
+                    </label>
+
+                    <select id="availableJobs" required>
+                        <option value="">Select a job vacancy</option>
+                    </select>
+
+                </div>
+
+                <div class="application-field">
+
+                    <label>Resume</label>
+
+                    <div class="attached-resume">
+
+                        <div>
+                            <strong>Current Resume</strong>
+
+                            <p id="applicationResumeStatus">
+                                Checking uploaded resume...
+                            </p>
+                        </div>
+
+                        <a href="#resume" class="manage-resume">
+                            Manage Resume
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <div class="application-field">
+
+                    <label for="coverLetterFile">
+                        Cover Letter (Optional)
+                    </label>
+
+                    <input
+                        type="file"
+                        id="coverLetterFile"
+                        accept=".pdf,application/pdf"
+                    >
+
+                    <small>PDF format. Maximum file size: 5 MB.</small>
+
+                </div>
+
+                <button type="submit" id="submitApplicationBtn">
+                    Submit Application
+                </button>
+
+                <p id="applicationMessage" role="status"></p>
+
+            </form>
+
+        </section>
 
         </form>
 

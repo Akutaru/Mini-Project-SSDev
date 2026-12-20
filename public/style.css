@@ -798,3 +798,125 @@ button[hidden] {
     align-items: center;
     gap: 10px;
 }
+
+/* Job Application Documents */
+
+.application-section {
+    background: #ffffff;
+    padding: 25px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    scroll-margin-top: 25px;
+}
+
+.application-section h2 {
+    color: #123c40;
+    margin-bottom: 20px;
+}
+
+#applicationForm {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 700px;
+}
+
+.application-field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.application-field label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.application-field small {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.attached-resume {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 18px;
+    background: #f0fdfa;
+    border: 1px solid #99d5ce;
+    border-radius: 8px;
+}
+
+#applicationResumeStatus {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.manage-resume {
+    color: #008577;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.manage-resume:hover {
+    text-decoration: underline;
+}
+
+#coverLetterFile {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 20px;
+    background: #f8fafc;
+    border: 2px dashed #b5c9c7;
+    border-radius: 8px;
+}
+
+#coverLetterFile::file-selector-button {
+    background: #008577;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    margin-right: 10px;
+    cursor: pointer;
+}
+
+#submitApplicationBtn {
+    align-self: flex-start;
+    padding: 12px 22px;
+    background: #008577;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#submitApplicationBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#applicationMessage {
+    font-size: 14px;
+}
+
+.application-documents {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.application-documents .resume-download {
+    width: auto;
+    min-width: 140px;
+    height: 40px;
+    padding: 0 16px;
+}

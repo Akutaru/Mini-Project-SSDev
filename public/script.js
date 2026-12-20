@@ -95,7 +95,8 @@ function displayJobs(jobs) {
 
                     window.location.href =
                         '/dashboard.html?job='
-                        + encodeURIComponent(job.id);
+                        + encodeURIComponent(job.id)
+                        + '#apply-job';
 
                 } catch (error) {
 

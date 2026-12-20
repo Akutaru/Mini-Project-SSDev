@@ -33,3 +33,30 @@ VALUES
 'Selangor', 'RM 2800 - RM 4000', 'Part Time')
 
 ON DUPLICATE KEY UPDATE id = jobs.id;
+
+CREATE TABLE IF NOT EXISTS applications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    job_id INT NOT NULL,
+    applicant_id INT NOT NULL,
+
+    cover_letter VARCHAR(2000) NOT NULL DEFAULT '',
+
+    resume_pdf MEDIUMBLOB NULL,
+    cover_letter_pdf MEDIUMBLOB NULL,
+
+    status ENUM(
+        'Pending',
+        'Accepted',
+        'Rejected'
+    ) NOT NULL DEFAULT 'Pending',
+
+    applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_application_job
+        FOREIGN KEY (job_id)
+        REFERENCES jobs(id)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT unique_job_application
+        UNIQUE (job_id, applicant_id)
+);

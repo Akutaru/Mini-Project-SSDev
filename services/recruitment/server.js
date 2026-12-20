@@ -295,47 +295,191 @@ app.delete('/jobs/:id',
     }
 );
 
-// Applicant: submit application
-app.post('/jobs/:id/apply',
-    requireRole('applicant'),
+// Apply for a job with document attachments
+
+app.post(
+    '/jobs/:id/apply',
+    requireDocumentRole('applicant'),
+    parseApplicationDocument,
     async (req, res) => {
 
-        const coverLetter = req.body?.cover_letter ?? '';
+        const jobId = Number(req.params.id);
+
+        if (!Number.isSafeInteger(jobId) || jobId < 1) {
+
+            return res.status(400).json({
+                message: 'Invalid job ID'
+            });
+
+        }
+
+        // Optional cover letter
+
+        const coverLetter = req.body.length > 0
+            ? req.body
+            : null;
 
         if (
-            !validId(req.params.id) ||
-            typeof coverLetter !== 'string' ||
-            coverLetter.length > 2000
+            coverLetter &&
+            !isValidApplicationPDF(coverLetter)
         ) {
+
             return res.status(400).json({
-                message: 'Invalid application'
+                message: 'Invalid cover letter PDF'
             });
+
         }
 
-        const [result] = await db.execute(
-            `INSERT INTO applications
-            (job_id, applicant_id, cover_letter)
-             SELECT id, ?, ?
-             FROM jobs
-             WHERE id = ?
-             AND is_active = TRUE
-             AND employer_id IS NOT NULL`,
-            [
-                req.user.id,
-                coverLetter.trim(),
-                Number(req.params.id)
-            ]
-        );
+        try {
 
-        if (result.affectedRows === 0) {
-            return res.status(404).json({
-                message: 'Job is not accepting applications'
+            // Check job availability
+
+            const [jobs] = await db.execute(
+                `SELECT id
+                 FROM jobs
+                 WHERE id = ?
+                 AND is_active = 1
+                 AND employer_id IS NOT NULL`,
+                [jobId]
+            );
+
+            if (jobs.length === 0) {
+
+                return res.status(404).json({
+                    message: 'Job is unavailable'
+                });
+
+            }
+
+            // Check existing application
+
+            const [existing] = await db.execute(
+                `SELECT id
+                 FROM applications
+                 WHERE job_id = ?
+                 AND applicant_id = ?`,
+                [jobId, req.user.id]
+            );
+
+            if (existing.length > 0) {
+
+                return res.status(409).json({
+                    message: 'You have already applied for this job'
+                });
+
+            }
+
+            // Retrieve the applicant's current resume
+            // from the file upload microservice
+
+            const resumeResponse = await fetch(
+                `http://127.0.0.1:${
+                    process.env.FILE_PORT || 3004
+                }/resume/download`,
+                {
+                    headers: {
+                        cookie: req.headers.cookie || '',
+                        'x-internal-key':
+                            process.env.FILE_INTERNAL_KEY
+                    },
+                    signal: AbortSignal.timeout(10000)
+                }
+            );
+
+            if (resumeResponse.status === 404) {
+
+                return res.status(409).json({
+                    message: 'Please upload your resume before applying'
+                });
+
+            }
+
+            if (!resumeResponse.ok) {
+
+                return res.status(503).json({
+                    message: 'Unable to retrieve your resume'
+                });
+
+            }
+
+            const resume = Buffer.from(
+                await resumeResponse.arrayBuffer()
+            );
+
+            // Validate retrieved resume
+
+            if (!isValidApplicationPDF(resume)) {
+
+                return res.status(400).json({
+                    message: 'Your uploaded resume is invalid'
+                });
+
+            }
+
+            // Save application and document copies together
+
+            const [result] = await db.execute(
+                `INSERT INTO applications (
+                    job_id,
+                    applicant_id,
+                    cover_letter,
+                    resume_pdf,
+                    cover_letter_pdf,
+                    status
+                )
+                SELECT
+                    id,
+                    ?,
+                    '',
+                    ?,
+                    ?,
+                    'Pending'
+                FROM jobs
+                WHERE id = ?
+                AND is_active = 1
+                AND employer_id IS NOT NULL`,
+                [
+                    req.user.id,
+                    resume,
+                    coverLetter,
+                    jobId
+                ]
+            );
+
+            if (result.affectedRows === 0) {
+
+                return res.status(404).json({
+                    message: 'Job is no longer available'
+                });
+
+            }
+
+            res.status(201).json({
+                message: 'Application submitted successfully',
+                applicationId: result.insertId
             });
+
+        } catch (error) {
+
+            if (error.code === 'ER_DUP_ENTRY') {
+
+                return res.status(409).json({
+                    message: 'You have already applied for this job'
+                });
+
+            }
+
+            console.error(
+                'Application submission failed:',
+                error.code || error.name
+            );
+
+            res.status(500).json({
+                message: 'Unable to submit application'
+            });
+
         }
 
-        res.status(201).json({
-            message: 'Application submitted successfully'
-        });
     }
 );
 
@@ -384,7 +528,9 @@ app.get('/jobs/:id/applications',
         const [applications] = await db.execute(
             `SELECT a.id, a.applicant_id,
                     a.cover_letter, a.status,
-                    a.applied_at
+                    a.applied_at,
+                    (a.resume_pdf IS NOT NULL) AS has_resume,
+                    (a.cover_letter_pdf IS NOT NULL) AS has_cover_letter
              FROM applications a
              JOIN jobs j ON a.job_id = j.id
              WHERE a.job_id = ?
@@ -438,10 +584,165 @@ app.patch('/applications/:id/status',
     }
 );
 
+const MAX_DOCUMENT_SIZE = 5 * 1024 * 1024;
+
+const attachmentParser = express.raw({
+    type: 'application/octet-stream',
+    limit: MAX_DOCUMENT_SIZE,
+    inflate: false
+});
+
+// Basic PDF validation
+
+function isValidApplicationPDF(buffer) {
+
+    return (
+        Buffer.isBuffer(buffer) &&
+        buffer.length >= 5 &&
+        buffer.length <= MAX_DOCUMENT_SIZE &&
+        buffer.subarray(0, 5).equals(
+            Buffer.from('%PDF-')
+        )
+    );
+
+}
+
+// Parse optional binary cover letter
+
+function parseApplicationDocument(req, res, next) {
+
+    if (
+        req.get('content-type') !==
+        'application/octet-stream'
+    ) {
+
+        return res.status(415).json({
+            message: 'Invalid document content type'
+        });
+
+    }
+
+    attachmentParser(req, res, (error) => {
+
+        if (error) {
+
+            return res.status(error.status || 400).json({
+                message: error.status === 413
+                    ? 'Maximum document size is 5 MB'
+                    : 'Invalid document upload'
+            });
+
+        }
+
+        if (!Buffer.isBuffer(req.body)) {
+
+            if (
+                req.headers['content-length'] === '0' ||
+                (
+                    !req.headers['content-length'] &&
+                    !req.headers['transfer-encoding']
+                )
+            ) {
+
+                req.body = Buffer.alloc(0);
+
+            } else {
+
+                return res.status(400).json({
+                    message: 'Invalid document upload'
+                });
+
+            }
+
+        }
+
+        next();
+
+    });
+
+}
+
+function requireDocumentRole(requiredRole) {
+
+    return async (req, res, next) => {
+
+        try {
+
+            const response = await fetch(
+                `http://127.0.0.1:${
+                    process.env.AUTH_PORT || 3001
+                }/me`,
+                {
+                    headers: {
+                        cookie: req.headers.cookie || '',
+                        'x-internal-key':
+                            process.env.AUTH_INTERNAL_KEY
+                    },
+                    signal: AbortSignal.timeout(5000)
+                }
+            );
+
+            if (
+                response.status === 401 ||
+                response.status === 403
+            ) {
+
+                return res.status(401).json({
+                    message: 'Authentication required'
+                });
+
+            }
+
+            if (!response.ok) {
+
+                throw new Error('Authentication unavailable');
+
+            }
+
+            const data = await response.json();
+
+            const user = data.user || data;
+
+            if (
+                !Number.isSafeInteger(user.id) ||
+                user.id < 1
+            ) {
+
+                return res.status(401).json({
+                    message: 'Invalid session'
+                });
+
+            }
+
+            if (user.role !== requiredRole) {
+
+                return res.status(403).json({
+                    message: 'Access denied'
+                });
+
+            }
+
+            req.user = user;
+
+            next();
+
+        } catch (error) {
+
+            res.status(503).json({
+                message: 'Authentication service unavailable'
+            });
+
+        }
+
+    };
+
+}
+
 // Generic error handler (Express 5)
 app.use((error, req, res, next) => {
 
     console.error('Recruitment error:', error.code);
+    console.error('Error message:', error.sqlMessage || error.message);
 
     if (error.code === 'ER_DUP_ENTRY') {
         return res.status(409).json({
@@ -453,6 +754,104 @@ app.use((error, req, res, next) => {
         message: 'Unable to process request'
     });
 });
+
+// Download submitted application documents
+
+app.get(
+    '/applications/:id/documents/:type',
+    requireDocumentRole('employer'),
+    async (req, res) => {
+
+        const applicationId = Number(req.params.id);
+        const documentType = req.params.type;
+
+        if (
+            !Number.isSafeInteger(applicationId) ||
+            applicationId < 1
+        ) {
+
+            return res.status(400).json({
+                message: 'Invalid application ID'
+            });
+
+        }
+
+        let column;
+        let filename;
+
+        // Only allow approved document types
+
+        if (documentType === 'resume') {
+
+            column = 'resume_pdf';
+            filename = 'resume.pdf';
+
+        } else if (documentType === 'cover-letter') {
+
+            column = 'cover_letter_pdf';
+            filename = 'cover-letter.pdf';
+
+        } else {
+
+            return res.status(400).json({
+                message: 'Invalid document type'
+            });
+
+        }
+
+        try {
+
+            // Verify that the recruiter owns the job
+
+            const [rows] = await db.execute(
+                `SELECT a.${column} AS document
+                 FROM applications a
+                 INNER JOIN jobs j
+                    ON a.job_id = j.id
+                 WHERE a.id = ?
+                 AND j.employer_id = ?`,
+                [
+                    applicationId,
+                    req.user.id
+                ]
+            );
+
+            if (
+                rows.length === 0 ||
+                !rows[0].document
+            ) {
+
+                return res.status(404).json({
+                    message: 'Document not found'
+                });
+
+            }
+
+            res.set({
+                'Content-Type': 'application/pdf',
+                'Content-Disposition':
+                    `attachment; filename="${filename}"`,
+                'X-Content-Type-Options': 'nosniff',
+                'Cache-Control': 'no-store'
+            });
+
+            res.send(rows[0].document);
+
+        } catch (error) {
+
+            console.error(
+                'Document download failed:',
+                error.code
+            );
+
+            res.status(500).json({
+                message: 'Unable to download document'
+            });
+
+        }
+
+    }
+);
 
 app.listen(PORT, '127.0.0.1', () => {
 

@@ -201,9 +201,11 @@ async function loadReceivedApplications(jobId) {
     );
 
     if (!applications.length) {
+
         container.append(
             makeElement('p', 'No applications received yet.')
         );
+
     }
 
     applications.forEach(application => {
@@ -219,14 +221,15 @@ async function loadReceivedApplications(jobId) {
 
             makeElement(
                 'p',
-                application.cover_letter || 'No cover letter'
-            ),
-
-            makeElement(
-                'p',
                 'Status: ' + application.status
             )
         );
+
+        // Display submitted documents
+
+        appendApplicationDocuments(card, application);
+
+        // Application approval buttons
 
         if (application.status === 'Pending') {
 
@@ -248,15 +251,20 @@ async function loadReceivedApplications(jobId) {
                         recruitmentFeedback(result.message);
 
                         await loadReceivedApplications(jobId);
+
                     })
                 );
+
             });
+
         }
 
         container.append(card);
+
     });
 
     container.scrollIntoView();
+
 }
 
 // Applicant: retrieve available jobs
@@ -313,34 +321,116 @@ async function loadAvailableJobs() {
 
 // Applicant: submit job application
 document.getElementById('applicationForm')
-    .addEventListener('submit', async event => {
+    .addEventListener('submit', async (event) => {
 
         event.preventDefault();
 
-        const jobId =
-            document.getElementById('availableJobs').value;
+        const jobId = document.getElementById(
+            'availableJobs'
+        ).value;
 
-        const coverLetter =
-            document.getElementById('coverLetter').value;
+        const coverLetter = document.getElementById(
+            'coverLetterFile'
+        ).files[0];
+
+        const message = document.getElementById(
+            'applicationMessage'
+        );
+
+        const submitBtn = document.getElementById(
+            'submitApplicationBtn'
+        );
+
+        function showMessage(text, success = false) {
+
+            message.textContent = text;
+
+            message.style.color = success
+                ? '#15803d'
+                : '#dc2626';
+
+        }
+
+        if (!jobId) {
+
+            showMessage('Please select a job');
+
+            return;
+
+        }
+
+        // Validate optional cover letter
+
+        if (coverLetter) {
+
+            if (!coverLetter.name.toLowerCase().endsWith('.pdf')) {
+
+                showMessage('Cover letter must be a PDF file');
+
+                return;
+
+            }
+
+            if (
+                coverLetter.size === 0 ||
+                coverLetter.size > 5 * 1024 * 1024
+            ) {
+
+                showMessage('Invalid cover letter file size');
+
+                return;
+
+            }
+
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
 
         try {
 
-            const result = await apiRequest(
-                '/api/jobs/' + jobId + '/apply',
-                'POST',
-                { cover_letter: coverLetter }
+            const response = await fetch(
+                `/api/jobs/${encodeURIComponent(jobId)}/apply`,
+                {
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type':
+                            'application/octet-stream',
+                        'X-GetJOBS-Request': '1'
+                    },
+
+                    body: coverLetter || new Uint8Array(0)
+                }
             );
 
-            recruitmentFeedback(result.message);
+            const data = await response.json();
 
-            event.target.reset();
+            if (!response.ok) {
+
+                throw new Error(data.message);
+
+            }
+
+            showMessage(data.message, true);
+
+            document.getElementById(
+                'applicationForm'
+            ).reset();
 
             await loadMyApplications();
 
         } catch (error) {
 
-            recruitmentFeedback(error.message, false);
+            showMessage(error.message);
+
+        } finally {
+
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Application';
+
         }
+
     });
 
 // Applicant: application status
@@ -402,12 +492,97 @@ async function loadRecruitment() {
             await loadAvailableJobs();
             await loadMyApplications();
             await loadResume();
+
+            if (window.location.hash === '#apply-job') {
+
+                const section = document.getElementById('apply-job');
+
+                if (section) {
+
+                    requestAnimationFrame(() => {
+
+                        section.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+
+                    });
+                }
+            }
         }
 
     } catch (error) {
 
         recruitmentFeedback(error.message, false);
     }
+}
+
+function appendApplicationDocuments(container, application) {
+
+    const actions = document.createElement('div');
+
+    actions.className = 'resume-actions application-documents';
+
+    const applicationId = Number(
+        application.id || application.application_id
+    );
+
+    if (
+        !Number.isSafeInteger(applicationId) ||
+        applicationId < 1
+    ) {
+        return;
+    }
+
+    function createDownloadLink(label, type) {
+
+        const link = document.createElement('a');
+
+        link.className = 'resume-download';
+
+        link.textContent = label;
+
+        link.href =
+            `/api/applications/${applicationId}/documents/${type}`;
+
+        return link;
+
+    }
+
+    if (Number(application.has_resume) === 1) {
+
+        actions.appendChild(
+            createDownloadLink(
+                'Download Resume',
+                'resume'
+            )
+        );
+
+    }
+
+    if (Number(application.has_cover_letter) === 1) {
+
+        actions.appendChild(
+            createDownloadLink(
+                'Download Cover Letter',
+                'cover-letter'
+            )
+        );
+
+    }
+
+    if (actions.children.length === 0) {
+
+        const message = document.createElement('p');
+
+        message.textContent = 'No documents attached';
+
+        actions.appendChild(message);
+
+    }
+
+    container.appendChild(actions);
+
 }
 
 loadRecruitment();

@@ -6,6 +6,21 @@ const path = require('path');
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
+// File request rate limiter
+
+const fileRateLimit =
+    require('express-rate-limit').rateLimit;
+
+const fileLimiter = fileRateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        message: 'Too many file requests. Try again later.'
+    }
+});
+
 // Disable Express identification header
 app.disable('x-powered-by');
 
@@ -205,8 +220,38 @@ app.patch('/api/applications/:id/status',
     recruitmentJSON, recruitmentProxy);
 
 // Applicant endpoints
-app.post('/api/jobs/:id/apply',
-    recruitmentJSON, recruitmentProxy);
+app.post(
+    '/api/jobs/:id/apply',
+    fileLimiter,
+    protectFileRequest,
+    parseApplicationUpload,
+    (req, res) => {
+
+        return applicationDocumentProxy(
+            req,
+            res,
+            `/jobs/${encodeURIComponent(req.params.id)}/apply`
+        );
+
+    }
+);
+
+app.get(
+    '/api/applications/:id/documents/:type',
+    fileLimiter,
+    (req, res) => {
+
+        const id = encodeURIComponent(req.params.id);
+        const type = encodeURIComponent(req.params.type);
+
+        return applicationDocumentProxy(
+            req,
+            res,
+            `/applications/${id}/documents/${type}`
+        );
+
+    }
+);
 
 app.get('/api/applications/me',
     recruitmentProxy);
@@ -317,19 +362,6 @@ app.all('/api/auth/:action',
 // File Upload Microservice
 
 const FILE_PORT = Number(process.env.FILE_PORT || 3004);
-
-const fileRateLimit =
-    require('express-rate-limit').rateLimit;
-
-const fileLimiter = fileRateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 60,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: {
-        message: 'Too many file requests. Try again later.'
-    }
-});
 
 const fileBodyParser = express.raw({
     type: 'application/pdf',
@@ -514,3 +546,134 @@ app.delete(
 
     }
 );
+
+const applicationDocumentParser = express.raw({
+    type: 'application/octet-stream',
+    limit: 5 * 1024 * 1024,
+    inflate: false
+});
+
+function parseApplicationUpload(req, res, next) {
+
+    if (
+        req.get('content-type') !==
+        'application/octet-stream'
+    ) {
+
+        return res.status(415).json({
+            message: 'Invalid document content type'
+        });
+
+    }
+
+    applicationDocumentParser(req, res, (error) => {
+
+        if (error) {
+
+            return res.status(error.status || 400).json({
+                message: error.status === 413
+                    ? 'Maximum cover letter size is 5 MB'
+                    : 'Invalid upload request'
+            });
+
+        }
+
+        if (!Buffer.isBuffer(req.body)) {
+
+            if (
+                req.headers['content-length'] === '0' ||
+                (
+                    !req.headers['content-length'] &&
+                    !req.headers['transfer-encoding']
+                )
+            ) {
+
+                req.body = Buffer.alloc(0);
+
+            } else {
+
+                return res.status(400).json({
+                    message: 'Invalid upload request'
+                });
+
+            }
+
+        }
+
+        next();
+
+    });
+
+}
+
+async function applicationDocumentProxy(req, res, endpoint) {
+
+    try {
+
+        const headers = {
+            cookie: req.headers.cookie || '',
+            'x-internal-key':
+                process.env.RECRUITMENT_INTERNAL_KEY
+        };
+
+        const options = {
+            method: req.method,
+            headers,
+            signal: AbortSignal.timeout(30000)
+        };
+
+        if (req.method === 'POST') {
+
+            headers['Content-Type'] =
+                'application/octet-stream';
+
+            options.body = req.body;
+
+        }
+
+        const response = await fetch(
+            `http://127.0.0.1:${
+                process.env.RECRUITMENT_PORT || 3003
+            }${endpoint}`,
+            options
+        );
+
+        const contentType = response.headers.get(
+            'content-type'
+        );
+
+        const disposition = response.headers.get(
+            'content-disposition'
+        );
+
+        if (contentType) {
+
+            res.set('Content-Type', contentType);
+
+        }
+
+        if (disposition) {
+
+            res.set('Content-Disposition', disposition);
+
+        }
+
+        res.set('Cache-Control', 'no-store');
+
+        res.set('X-Content-Type-Options', 'nosniff');
+
+        const body = Buffer.from(
+            await response.arrayBuffer()
+        );
+
+        res.status(response.status).send(body);
+
+    } catch (error) {
+
+        res.status(503).json({
+            message: 'Recruitment service unavailable'
+        });
+
+    }
+
+}

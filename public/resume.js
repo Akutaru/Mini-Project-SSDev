@@ -39,6 +39,32 @@ async function loadResume() {
 
         resumeDetails.hidden = !data.exists;
 
+        const applicationResumeStatus = document.getElementById(
+            'applicationResumeStatus'
+        );
+
+        if (applicationResumeStatus) {
+
+            if (data.exists) {
+
+                const size = (data.size / 1024).toFixed(1);
+
+                applicationResumeStatus.textContent =
+                    `resume.pdf | ${size} KB | Ready to attach`;
+
+                applicationResumeStatus.style.color = '#15803d';
+
+            } else {
+
+                applicationResumeStatus.textContent =
+                    'Please upload your resume before applying.';
+
+                applicationResumeStatus.style.color = '#dc2626';
+
+            }
+
+        }
+
         if (data.exists) {
 
             const size = (data.size / 1024).toFixed(1);
