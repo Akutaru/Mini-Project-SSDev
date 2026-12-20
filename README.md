@@ -1,137 +1,115 @@
-## Version 0.7.1 — Application Document Attachments and Secure Recruiter Access
+## Version 0.8.0 — Audit Logging and Security Monitoring
 
 ### Features
 
-- Applicant resume management
-- PDF resume upload, replacement and deletion
-- Authenticated resume download
-- Automatic resume attachment during job applications
-- Optional PDF cover letter upload
-- Preservation of original submitted documents
-- Secure recruiter access to application documents
-- Recruiter job ownership verification
-- Private file storage
-- Application document storage using MySQL MEDIUMBLOB
-- Improved dashboard sidebar navigation
-- Redesigned job application form
-- Automatic job selection and scrolling when clicking Apply Now
-- Consistent download and delete button styling
+- Centralized audit logging
+- Successful and failed login monitoring
+- Registration and logout activity tracking
+- Password change and user role modification logging
+- User profile activity logging
+- Recruitment activity logging
+- Resume upload, download and deletion logging
+- Unauthorized API access monitoring
+- Administrator security monitoring dashboard
+- Security statistics for the last 24 hours
+- Actual user names displayed in audit logs
+- Affected resource identification
+- Audit log pagination with 10 records per page
+- Manual audit log refresh
 
-### File Upload Microservice
+### Audit Logging Microservice
 
-Port: 3004
+Port: 3005
 
-The file upload microservice manages applicant resumes independently
-from the authentication, user management and recruitment microservices.
+The audit logging microservice collects security events and
+application activities from the existing GetJOBS microservices.
 
-Applicants can upload, download, replace and delete their resumes
-through the dashboard.
+Audit records are stored in a separate MySQL database named
+`getjobs_audit_db`.
 
-### Recruitment Microservice Integration
-
-Port: 3003
-
-The recruitment microservice communicates with the file upload
-microservice to retrieve the applicant's current resume during
-job application submission.
-
-The resume and optional cover letter are stored as independent
-document copies in the recruitment database.
-
-Replacing or deleting the current resume does not affect documents
-attached to previously submitted applications.
-
-Recruiters can only download documents belonging to applications
-submitted for their own job vacancies.
+Only authenticated administrators can access the security
+monitoring dashboard and retrieve audit records.
 
 ### Technologies Used
 
-- HTML5
-- CSS3
-- JavaScript
 - Node.js
 - Express.js
-- Express Raw Middleware
-- Express Rate Limit
-- Node.js File System
-- Node.js Path
-- Node.js Crypto
+- JavaScript
+- HTML5
+- CSS3
 - MySQL
-- MySQL MEDIUMBLOB
 - MySQL2
 - Fetch API
+- Express Middleware
 - dotenv
 
 ### Security Features
 
-- Session-based authentication
+- Administrator-only audit access
 - Role-based access control (RBAC)
-- Application-level access control
-- File ownership verification
-- Recruiter job ownership verification
-- PDF file signature validation
-- Maximum file size of 5 MB per document
-- Server-controlled filenames
-- Private file storage
-- Parameterized SQL queries
 - Internal service authentication
-- Request rate limiting
-- CSRF protection
-- Insecure Direct Object Reference (IDOR) prevention
-- Restricted document download endpoints
-- Sensitive document cache prevention
+- Centralized security event logging
+- Authentication failure monitoring
+- Unauthorized access monitoring
+- Parameterized SQL queries
+- Audit event validation
+- Least-privilege database access
+- Append-only audit storage at the application account level
+- Sensitive data exclusion from audit logs
+- Background audit event processing
+
+### Audit Log Fields
+
+| Field | Description |
+|-------|-------------|
+| Date and Time | Recorded event timestamp |
+| Service | Microservice responsible for the event |
+| Action | Activity performed |
+| Actor | User responsible for the activity, if known |
+| Affected Resource | Related user, job or application |
+| Status | HTTP response status |
 
 ### REST API Endpoints
 
-#### File Upload Microservice
+#### Audit Logging Microservice
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | /api/files/resume | Retrieve resume information |
-| POST | /api/files/resume | Upload or replace resume |
-| GET | /api/files/resume/download | Download resume |
-| DELETE | /api/files/resume | Delete resume |
+| GET | /api/audit/events | Retrieve latest 100 audit events |
+| GET | /api/audit/summary | Retrieve security statistics |
 
-#### Recruitment Microservice
+Audit API endpoints are restricted to administrators.
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | /api/jobs | Retrieve available jobs |
-| POST | /api/jobs | Publish a job vacancy |
-| GET | /api/jobs/mine | Retrieve employer-owned jobs |
-| PUT | /api/jobs/:id | Update a job vacancy |
-| DELETE | /api/jobs/:id | Close a job vacancy |
-| POST | /api/jobs/:id/apply | Submit application with documents |
-| GET | /api/applications/me | Retrieve applicant's applications |
-| GET | /api/jobs/:id/applications | Retrieve received applications |
-| PATCH | /api/applications/:id/status | Update application status |
-| GET | /api/applications/:id/documents/resume | Download submitted resume |
-| GET | /api/applications/:id/documents/cover-letter | Download submitted cover letter |
+Audit event creation is handled internally by the microservices
+and is not exposed through the public API gateway.
 
-### Document Storage
+### Database Storage
 
-Current applicant resumes are stored in:
+Audit records are stored in:
 
-`data/resumes/`
-
-The storage directory is automatically created when the file upload
-microservice starts and is excluded from Git version control.
-
-Submitted application documents are stored in the `applications`
-table within `getjobs_db`.
+`getjobs_audit_db.audit_logs`
 
 | Column | Data Type | Description |
 |--------|-----------|-------------|
-| resume_pdf | MEDIUMBLOB | Submitted resume copy |
-| cover_letter_pdf | MEDIUMBLOB | Optional submitted cover letter |
+| id | BIGINT UNSIGNED | Unique audit event ID |
+| service | VARCHAR(30) | Microservice name |
+| action | VARCHAR(50) | Recorded activity |
+| actor_id | INT UNSIGNED | User responsible for the activity |
+| target_id | INT UNSIGNED | Related resource identifier |
+| status_code | SMALLINT UNSIGNED | HTTP response code |
+| created_at | TIMESTAMP | Event timestamp |
 
-### Database Migration
+The audit database account has SELECT and INSERT privileges
+without UPDATE or DELETE privileges.
 
-Existing installations upgrading from Version 0.7.0 must execute:
+### Database Configuration
 
-`database/application-documents-migration.sql`
+Existing installations upgrading from Version 0.7.1 must execute:
 
-New installations can use the updated `database/schema.sql`.
+`database/audit-schema.sql`
+
+Configure the audit database account and the required environment
+variables in `.env`.
 
 ### Microservice Architecture
 
@@ -142,6 +120,7 @@ New installations can use the updated `database/schema.sql`.
 | User Management Microservice | 3002 | User profiles and account management |
 | Recruitment Microservice | 3003 | Job vacancies and applications |
 | File Upload Microservice | 3004 | Resume upload and file management |
+| Audit Logging Microservice | 3005 | Security event logging and monitoring |
 
 ### Start the Application
 
@@ -151,10 +130,11 @@ Install the required dependencies:
 npm install
 ```
 
-Ensure MySQL Server is running and all required database schemas
-and environment variables are configured.
+Ensure MySQL Server is running and all required database schemas,
+database accounts and environment variables are configured.
 
-Open five separate terminals in the GetJOBS project directory.
+Open six separate terminals in the GetJOBS project directory.
+Start the audit service before the remaining services.
 
 #### Terminal 1 — API Gateway
 
@@ -186,16 +166,22 @@ npm run start:recruitment
 npm run start:files
 ```
 
+#### Terminal 6 — Audit Logging Microservice
+
+```bash
+npm run start:audit
+```
+
 Once all services are running, access GetJOBS at:
 
 http://localhost:3000
 
 ### Known Limitations
 
-- PDF validation currently uses basic file signature validation
-  and does not include malware scanning.
-- HTTPS deployment remains a planned security improvement.
-- Applications submitted before Version 0.7.1 do not automatically
-  receive document attachments.
-- Database backups containing application documents must be
-  protected and excluded from Git version control.
+- Audit logging uses asynchronous, best-effort event processing.
+- Audit events may be lost when the audit service is unavailable.
+- The dashboard displays the latest 100 audit events.
+- User names are resolved using current account information.
+- Automated security alerts are not yet implemented.
+- PDF malware scanning remains a planned improvement.
+- HTTPS deployment and comprehensive security testing are pending.
