@@ -1,6 +1,6 @@
 node_modules/
 .env
-*.log
-uploads/
+certs/
 data/
 config/mysql-public-key.pem
+*.log

@@ -170,6 +170,15 @@ async function checkSession() {
     const applicantNav =
         document.getElementById('applicantNav');
 
+        const employerNav =
+        document.getElementById('employerNav');
+
+    const adminNav =
+        document.getElementById('adminNav');
+
+    const accountNav =
+        document.getElementById('accountNav');
+
     const sidebarWelcome =
         document.getElementById('sidebarWelcome');
 
@@ -193,8 +202,16 @@ async function checkSession() {
 
         dashboardNav.hidden = false;
 
+        accountNav.hidden = false;
+
         applicantNav.hidden =
             user.role !== 'applicant';
+
+        employerNav.hidden =
+            user.role !== 'employer';
+
+        adminNav.hidden =
+            user.role !== 'admin';
 
         loginButton.textContent = 'Logout';
 
@@ -237,6 +254,12 @@ async function checkSession() {
         dashboardNav.hidden = true;
 
         applicantNav.hidden = true;
+
+        employerNav.hidden = true;
+
+        adminNav.hidden = true;
+
+        accountNav.hidden = true;
 
         loginButton.textContent = 'Login';
 

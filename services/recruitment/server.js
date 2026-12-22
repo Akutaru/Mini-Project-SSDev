@@ -542,7 +542,82 @@ app.get('/jobs/:id/applications',
             [Number(req.params.id), req.user.id]
         );
 
-        res.json(applications);
+        if (applications.length === 0) {
+            return res.json([]);
+        }
+
+        // Retrieve unique applicant IDs
+
+        const applicantIds = [...new Set(
+            applications.map(
+                application => Number(application.applicant_id)
+            )
+        )];
+
+        const applicantNames = new Map();
+
+        // Retrieve names from Authentication Microservice
+
+        for (let i = 0; i < applicantIds.length; i += 100) {
+
+            const response = await fetch(
+                `http://127.0.0.1:${
+                    process.env.AUTH_PORT || 3001
+                }/internal/applicant-names`,
+                {
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json',
+
+                        'x-internal-key':
+                            process.env.AUTH_INTERNAL_KEY,
+
+                        'x-recruitment-key':
+                            process.env.RECRUITMENT_INTERNAL_KEY,
+
+                        'Cookie': req.headers.cookie || ''
+                    },
+
+                    body: JSON.stringify({
+                        ids: applicantIds.slice(i, i + 100)
+                    }),
+
+                    signal: AbortSignal.timeout(5000)
+                }
+            );
+
+            if (!response.ok) {
+                return res.status(503).json({
+                    message: 'Unable to retrieve applicant names'
+                });
+            }
+
+            const users = await response.json();
+
+            users.forEach(user => {
+                applicantNames.set(
+                    Number(user.id),
+                    user.full_name
+                );
+            });
+        }
+
+        // Attach applicant names to application records
+
+        const updatedApplications = applications.map(
+            application => ({
+
+                ...application,
+
+                applicant_name: applicantNames.get(
+                    Number(application.applicant_id)
+                ) || 'Name unavailable'
+
+            })
+        );
+
+        res.json(updatedApplications);
     }
 );
 

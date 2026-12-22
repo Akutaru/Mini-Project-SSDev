@@ -51,6 +51,36 @@ function showMessage(element, text, success) {
         : 'error-message';
 }
 
+function scrollToDashboardSection(allowedSections) {
+
+    const sectionId = window.location.hash.slice(1);
+
+    if (!allowedSections.includes(sectionId)) {
+        return;
+    }
+
+    const section = document.getElementById(sectionId);
+
+    if (!section || section.closest('[hidden]')) {
+        return;
+    }
+
+    requestAnimationFrame(() => {
+
+        section.scrollIntoView({
+
+            behavior: window.matchMedia(
+                '(prefers-reduced-motion: reduce)'
+            ).matches ? 'instant' : 'smooth',
+
+            block: 'start'
+
+        });
+
+    });
+
+}
+
 // Load authenticated user's profile
 async function loadProfile() {
 
@@ -102,8 +132,12 @@ async function loadProfile() {
                 false;
 
             await loadUsers();
-
             await loadAuditLogs();
+
+            scrollToDashboardSection([
+                'adminSection',
+                'auditSection'
+            ]);
 
         }
 

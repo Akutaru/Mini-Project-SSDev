@@ -49,7 +49,7 @@ const authLimiter = rateLimit({
 const cookieOptions = {
     httpOnly: true,
     sameSite: 'strict',
-    secure: false,
+    secure: process.env.HTTPS_ENABLED === 'true',
     path: '/'
 };
 
@@ -365,6 +365,63 @@ function requireRole(...allowedRoles) {
         next();
     };
 }
+
+app.post(
+    '/internal/applicant-names',
+
+    requireSession,
+    requireRole('employer'),
+
+    async (req, res) => {
+
+        if (
+            !process.env.RECRUITMENT_INTERNAL_KEY ||
+            req.get('x-recruitment-key') !==
+                process.env.RECRUITMENT_INTERNAL_KEY
+        ) {
+            return res.status(403).json({
+                message: 'Access denied'
+            });
+        }
+
+        const ids = req.body?.ids;
+
+        if (
+            !Array.isArray(ids) ||
+            ids.length === 0 ||
+            ids.length > 100 ||
+            !ids.every(id =>
+                Number.isSafeInteger(id) && id > 0
+            )
+        ) {
+            return res.status(400).json({
+                message: 'Invalid applicant IDs'
+            });
+        }
+
+        try {
+
+            const placeholders =
+                ids.map(() => '?').join(',');
+
+            const [users] = await db.execute(
+                `SELECT id, full_name
+                 FROM users
+                 WHERE id IN (${placeholders})`,
+                ids
+            );
+
+            res.json(users);
+
+        } catch (error) {
+
+            res.status(500).json({
+                message: 'Unable to retrieve applicant names'
+            });
+
+        }
+    }
+);
 
 // Administrator: retrieve registered accounts
 app.get(

@@ -94,7 +94,7 @@ async function loadEmployerJobs() {
 
         card.append(
             makeButton('View Applications', () =>
-                loadReceivedApplications(job.id))
+                loadReceivedApplications(job))
         );
 
         container.append(card);
@@ -185,7 +185,9 @@ document.getElementById('jobForm')
     });
 
 // Employer: review applications
-async function loadReceivedApplications(jobId) {
+async function loadReceivedApplications(job) {
+
+    const jobId = job.id;
 
     const applications = await apiRequest(
         '/api/jobs/' + jobId + '/applications'
@@ -197,13 +199,19 @@ async function loadReceivedApplications(jobId) {
     container.replaceChildren();
 
     container.append(
-        makeElement('h3', 'Applications for Job #' + jobId)
+        makeElement(
+            'h3',
+            'Applications for ' + job.title
+        )
     );
 
     if (!applications.length) {
 
         container.append(
-            makeElement('p', 'No applications received yet.')
+            makeElement(
+                'p',
+                'No applications received yet.'
+            )
         );
 
     }
@@ -216,7 +224,7 @@ async function loadReceivedApplications(jobId) {
         card.append(
             makeElement(
                 'h3',
-                'Applicant #' + application.applicant_id
+                application.applicant_name || 'Name unavailable'
             ),
 
             makeElement(
@@ -250,7 +258,7 @@ async function loadReceivedApplications(jobId) {
 
                         recruitmentFeedback(result.message);
 
-                        await loadReceivedApplications(jobId);
+                        await loadReceivedApplications(job);
 
                     })
                 );
@@ -470,7 +478,6 @@ async function loadMyApplications() {
     });
 }
 
-// Load recruitment functionality according to role
 async function loadRecruitment() {
 
     try {
@@ -479,10 +486,19 @@ async function loadRecruitment() {
 
         if (user.role === 'employer') {
 
+            document.getElementById('employerNav').hidden =
+                false;
+
             document.getElementById('employerSection').hidden =
                 false;
 
             await loadEmployerJobs();
+
+            scrollToDashboardSection([
+                'post-job',
+                'my-vacancies',
+                'received-applications'
+            ]);
 
         } else if (user.role === 'applicant') {
 
@@ -490,31 +506,25 @@ async function loadRecruitment() {
                 false;
 
             await loadAvailableJobs();
+
             await loadMyApplications();
+
             await loadResume();
 
-            if (window.location.hash === '#apply-job') {
+            scrollToDashboardSection([
+                'resume',
+                'apply-job',
+                'my-applications'
+            ]);
 
-                const section = document.getElementById('apply-job');
-
-                if (section) {
-
-                    requestAnimationFrame(() => {
-
-                        section.scrollIntoView({
-                            behavior: 'smooth',
-                            block: 'start'
-                        });
-
-                    });
-                }
-            }
         }
 
     } catch (error) {
 
         recruitmentFeedback(error.message, false);
+
     }
+
 }
 
 function appendApplicationDocuments(container, application) {

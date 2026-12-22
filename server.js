@@ -1,11 +1,77 @@
 require('dotenv').config();
 
+const https = require('node:https');
+const fs = require('node:fs');
 const express = require('express');
 const path = require('path');
 const { auditTrail } = require('./config/audit');
 
 const app = express();
+
+app.disable('x-powered-by');
+
+const helmet = require('helmet');
+
+app.use(helmet({
+
+    contentSecurityPolicy: {
+
+        directives: {
+
+            defaultSrc: ["'self'"],
+
+            scriptSrc: ["'self'"],
+
+            scriptSrcAttr: ["'none'"],
+
+            styleSrc: ["'self'", "'unsafe-inline'"],
+
+            imgSrc: ["'self'", "data:"],
+
+            connectSrc: ["'self'"],
+
+            objectSrc: ["'none'"],
+
+            frameAncestors: ["'none'"],
+
+            upgradeInsecureRequests: null
+
+        }
+
+    },
+
+    frameguard: {
+
+        action: 'deny'
+
+    },
+
+    referrerPolicy: {
+
+        policy: 'no-referrer'
+
+    },
+
+    strictTransportSecurity: false
+
+}));
+
 const PORT = Number(process.env.PORT) || 3000;
+
+const HTTPS_ENABLED =
+    process.env.HTTPS_ENABLED === 'true';
+
+const PROTOCOL = HTTPS_ENABLED
+    ? 'https'
+    : 'http';
+
+const ALLOWED_ORIGINS = new Set([
+
+    `${PROTOCOL}://localhost:${PORT}`,
+
+    `${PROTOCOL}://127.0.0.1:${PORT}`
+
+]);
 
 // File request rate limiter
 
@@ -38,6 +104,15 @@ app.get('/', (req, res) => {
     );
 });
 
+// Prevent caching of API responses
+
+app.use('/api', (req, res, next) => {
+
+    res.setHeader('Cache-Control', 'no-store');
+
+    next();
+
+});
 
 // User Management API gateway
 app.all(
@@ -58,17 +133,14 @@ app.all(
 
                 const origin = req.get('origin');
 
-                if (
-                    origin &&
-                    ![
-                        `http://localhost:${PORT}`,
-                        `http://127.0.0.1:${PORT}`
-                    ].includes(origin)
-                ) {
+                if (origin && !ALLOWED_ORIGINS.has(origin)) {
 
                     return res.status(403).json({
+
                         message: 'Invalid request origin'
+
                     });
+
                 }
 
                 if (
@@ -131,13 +203,8 @@ async function recruitmentProxy(req, res) {
 
             const origin = req.get('origin');
 
-            if (
-                origin &&
-                ![
-                    `http://localhost:${PORT}`,
-                    `http://127.0.0.1:${PORT}`
-                ].includes(origin)
-            ) {
+            if (origin && !ALLOWED_ORIGINS.has(origin)) {
+
                 return res.status(403).json({
                     message: 'Invalid request origin'
                 });
@@ -291,16 +358,12 @@ app.all('/api/auth/:action',
 
             const origin = req.get('origin');
 
-            if (
-                origin &&
-                ![
-                    `http://localhost:${PORT}`,
-                    `http://127.0.0.1:${PORT}`
-                ].includes(origin)
-            ) {
+            if (origin && !ALLOWED_ORIGINS.has(origin)) {
+
                 return res.status(403).json({
                     message: 'Invalid request origin'
                 });
+
             }
 
             if (
@@ -366,16 +429,13 @@ app.use('/api/files', fileLimiter);
 
 // Protect file-changing requests
 
+// Protect file-changing requests
+
 function protectFileRequest(req, res, next) {
 
     const origin = req.headers.origin;
 
-    const allowedOrigins = [
-        `http://localhost:${PORT}`,
-        `http://127.0.0.1:${PORT}`
-    ];
-
-    if (origin && !allowedOrigins.includes(origin)) {
+    if (origin && !ALLOWED_ORIGINS.has(origin)) {
 
         return res.status(403).json({
             message: 'Invalid request origin'
@@ -736,11 +796,45 @@ app.get('/api/audit/summary', (req, res) => {
 
 });
 
-// Start server
-app.listen(PORT, '127.0.0.1', () => {
+// Start API Gateway
 
-    console.log(
-        `GetJOBS is running at http://localhost:${PORT}`
-    );
+if (HTTPS_ENABLED) {
 
-});
+    const httpsOptions = {
+
+        key: fs.readFileSync(
+            process.env.HTTPS_KEY_PATH
+        ),
+
+        cert: fs.readFileSync(
+            process.env.HTTPS_CERT_PATH
+        ),
+
+        minVersion: 'TLSv1.2'
+
+    };
+
+    https.createServer(httpsOptions, app)
+        .listen(PORT, '127.0.0.1', () => {
+
+            console.log(
+                `GetJOBS is running at https://localhost:${PORT}`
+            );
+
+        });
+
+} else {
+
+    app.listen(PORT, '127.0.0.1', () => {
+
+        console.warn(
+            'WARNING: HTTPS is disabled. Local development only.'
+        );
+
+        console.log(
+            `GetJOBS is running at http://localhost:${PORT}`
+        );
+
+    });
+
+}

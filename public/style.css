@@ -1134,3 +1134,68 @@ button[hidden] {
     text-align: center;
     margin-top: 15px;
 }
+
+/* Smooth Page Navigation */
+
+html {
+    scroll-behavior: smooth;
+}
+
+/* Dashboard Anchor Spacing */
+
+#resume,
+#apply-job,
+#my-applications,
+#post-job,
+#my-vacancies,
+#received-applications,
+#adminSection,
+#auditSection,
+#personal-profile,
+#change-password {
+    scroll-margin-top: 25px;
+}
+
+/* Consistent Sidebar Navigation */
+
+.sidebar-nav a {
+    display: block;
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin-bottom: 5px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #e4f3ed;
+    text-decoration: none;
+    transition: background-color 0.2s ease,
+                color 0.2s ease;
+}
+
+.sidebar-nav a:hover {
+    background-color: #24534e;
+    color: white;
+}
+
+.sidebar-nav a.active {
+    background-color: #008c75;
+    color: white;
+    font-weight: bold;
+}
+
+/* Respect Hidden Navigation */
+
+.sidebar-nav [hidden] {
+    display: none !important;
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .sidebar-nav a {
+        transition: none;
+    }
+}
