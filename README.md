@@ -334,7 +334,7 @@ mkcert -install
 Create the certificate directory:
 
 ```powershell
-New-Item -ItemType Directory certs
+New-Item -ItemType Directory -Force certs
 ```
 
 Generate locally trusted certificates:
