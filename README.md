@@ -1,128 +1,116 @@
 # GetJOBS
 
-**Version 0.9.0 — Secure Recruitment and Job Application System**
+**Version 0.9.1 — Secure Recruitment and Job Application System**
 
 GetJOBS is a security-focused recruitment web application that connects
-job applicants with employers through a microservice-based architecture.
+job applicants with employers through a containerized microservice
+architecture.
 
-The application provides job searching, recruitment management,
-document submissions, user management, authentication and security
-monitoring while implementing secure software development practices.
+The application incorporates secure software development principles,
+authentication, access control, document management, recruitment
+management and security monitoring.
 
 ## Features
 
 ### Applicant
 
-- Register and authenticate an account
-- Browse and search available job vacancies
-- Manage personal profile
-- Change account password
-- Upload, replace, download and delete resumes
-- Apply for job vacancies
-- Automatically attach current resumes to applications
-- Upload optional PDF cover letters
-- Track job application status
+- Account registration and authentication
+- Job searching and browsing
+- Personal profile management
+- Password management
+- PDF resume upload, replacement and deletion
+- Job application submission
+- Automatic resume attachment
+- Optional PDF cover letter attachment
+- Application status tracking
 
 ### Employer
 
-- Manage employer profile
-- Publish job vacancies
-- Update and close job vacancies
-- View received job applications
+- Publish, update and close job vacancies
+- Manage recruitment activities
+- View received applications
+- View applicant names
 - Download submitted resumes and cover letters
 - Accept or reject applications
-- Manage recruitment activities through the dashboard
 
 ### Administrator
 
-- View registered accounts
-- Manage applicant and employer roles
-- Monitor security-related activities
-- View audit logging statistics
-- Review successful and failed operations
-- Monitor failed login attempts
-- Monitor unauthorized access attempts
-- Browse paginated audit logs
+- Registered account management
+- User role management
+- Security monitoring dashboard
+- Audit logging and activity monitoring
+- Failed login monitoring
+- Unauthorized access monitoring
+- Paginated audit logs
+- Terminal-based administrator provisioning
 
 ## Technologies Used
 
-### Frontend
+| Category | Technologies |
+|----------|--------------|
+| Frontend | HTML5, CSS3, JavaScript, Fetch API |
+| Backend | Node.js, Express.js |
+| Architecture | Microservices Architecture, REST API, API Gateway |
+| Database | MySQL 8.4, MySQL2, MEDIUMBLOB |
+| Authentication | Bcrypt, Cookie Parser, Node.js Crypto |
+| Security | Helmet.js, Express Rate Limit, HTTPS, TLS, CSP |
+| Containerization | Docker, Docker Compose |
+| Configuration | dotenv |
+| Development | Visual Studio Code, Git, GitHub |
+| API Testing | Postman, curl |
+| Dependency Scanning | npm audit |
+| Planned Security Scanning | OWASP ZAP |
 
-- HTML5
-- CSS3
-- JavaScript
-- Fetch API
 
-### Backend
-
-- Node.js
-- Express.js
-- REST API
-- Microservice Architecture
-- dotenv
-
-### Database
-
-- MySQL
-- MySQL2
-- SQL
-- MySQL MEDIUMBLOB
-
-### Security
-
-- Bcrypt
-- Cookie Parser
-- Express Rate Limit
-- Helmet.js
-- Node.js Crypto
-- Node.js HTTPS
-- TLS
-- mkcert
-- Content Security Policy (CSP)
-- Session-based Authentication
-- Role-based Access Control (RBAC)
-
-### Development and Testing
-
-- Visual Studio Code
-- MySQL Workbench
-- Git
-- GitHub
-- Postman
-- npm audit
-- curl
-
-### Microservices
+## Microservice Architecture
 
 | Component | Port | Responsibility |
 |-----------|------|----------------|
-| API Gateway | 3000 | Frontend hosting, API routing and security middleware |
-| Authentication | 3001 | Registration, login, sessions and password management |
+| API Gateway | 3000 | Frontend hosting, routing and security middleware |
+| Authentication | 3001 | Authentication, sessions and password management |
 | User Management | 3002 | User profile management |
 | Recruitment | 3003 | Job vacancies and applications |
 | File Upload | 3004 | Resume and document management |
 | Audit Logging | 3005 | Security monitoring and audit events |
 | MySQL Server | 3306 | Database management |
 
-All microservices are bound to localhost.
+Only the API Gateway port is published to the host computer.
 
-Internal service communication is protected using internal
-authentication keys.
+Internal services communicate through the Docker network
+using configurable hostnames and internal authentication keys.
 
-Browser-to-gateway communication uses HTTPS when enabled.
+## Installation Using Docker
 
-## Installation and Setup
+GetJOBS uses Docker Compose to automate application deployment,
+dependency installation, database initialization and microservice
+configuration.
 
-### 1. Prerequisites
+There is no requirement to manually install Node.js, npm,
+MySQL Server or MySQL Workbench on the host computer.
 
-Install the following software:
+### 1. Software Requirements
 
-- Node.js (developed using Node.js 24)
-- npm
-- MySQL Server 8.4
-- MySQL Workbench
+Install the following:
+
+- Docker Desktop
+- Docker Compose (included with Docker Desktop)
 - Git
 - mkcert
+- WSL2 for Windows Docker Desktop installations
+
+Download Docker Desktop:
+
+https://www.docker.com/products/docker-desktop/
+
+Verify Docker installation:
+
+```powershell
+docker --version
+docker compose version
+docker run --rm hello-world
+```
+
+Ensure Docker Desktop is running before continuing.
 
 ### 2. Clone the Repository
 
@@ -131,191 +119,85 @@ git clone https://github.com/IkanPausGit/GetJOBS.git
 cd GetJOBS
 ```
 
-### 3. Install Dependencies
+### 3. Configure Environment Variables
 
-```bash
-npm install
-```
-
-### 4. Configure MySQL Databases
-
-Start MySQL Server and connect using MySQL Workbench with an
-administrative database account.
-
-For a new installation, execute the following SQL files:
-
-```text
-database/schema.sql
-database/auth-schema.sql
-database/user-schema.sql
-database/audit-schema.sql
-```
-
-These scripts create the required databases and tables.
-
-| Database | Tables | Responsibility |
-|----------|--------|----------------|
-| getjobs_db | jobs, applications | Recruitment management |
-| getjobs_auth_db | users, sessions | Authentication |
-| getjobs_user_db | profiles | User profiles |
-| getjobs_audit_db | audit_logs | Security monitoring |
-
-Existing installations upgrading from earlier versions may need
-to execute the applicable migration scripts.
-
-Do not execute migration scripts if their corresponding columns
-and tables already exist.
-
-### 5. Create Database Service Accounts
-
-Create separate MySQL accounts for each database-backed service.
-
-Replace the example password placeholders with unique,
-strong local passwords before executing the SQL.
-
-```sql
-CREATE USER 'getjobs_app'@'127.0.0.1'
-IDENTIFIED BY 'YOUR_RECRUITMENT_DB_PASSWORD';
-
-CREATE USER 'getjobs_auth'@'127.0.0.1'
-IDENTIFIED BY 'YOUR_AUTH_DB_PASSWORD';
-
-CREATE USER 'getjobs_user'@'127.0.0.1'
-IDENTIFIED BY 'YOUR_USER_DB_PASSWORD';
-
-CREATE USER 'getjobs_audit'@'127.0.0.1'
-IDENTIFIED BY 'YOUR_AUDIT_DB_PASSWORD';
-```
-
-Assign the required database permissions:
-
-```sql
-GRANT SELECT, INSERT, UPDATE
-ON getjobs_db.jobs
-TO 'getjobs_app'@'127.0.0.1';
-
-GRANT SELECT, INSERT, UPDATE
-ON getjobs_db.applications
-TO 'getjobs_app'@'127.0.0.1';
-
-GRANT SELECT, INSERT
-ON getjobs_auth_db.users
-TO 'getjobs_auth'@'127.0.0.1';
-
-GRANT UPDATE (password_hash, role)
-ON getjobs_auth_db.users
-TO 'getjobs_auth'@'127.0.0.1';
-
-GRANT SELECT, INSERT, DELETE
-ON getjobs_auth_db.sessions
-TO 'getjobs_auth'@'127.0.0.1';
-
-GRANT SELECT, INSERT, UPDATE
-ON getjobs_user_db.profiles
-TO 'getjobs_user'@'127.0.0.1';
-
-GRANT SELECT, INSERT
-ON getjobs_audit_db.audit_logs
-TO 'getjobs_audit'@'127.0.0.1';
-```
-
-The application uses restricted database service accounts
-instead of the MySQL root account.
-
-### 6. Configure MySQL Public Key
-
-Obtain the trusted MySQL server RSA public key from your local
-MySQL Server installation.
-
-The default MySQL Server 8.4 data directory on Windows is
-commonly located at:
-
-```text
-C:\ProgramData\MySQL\MySQL Server 8.4\Data\
-```
-
-Copy `public_key.pem` into the GetJOBS configuration directory
-and rename it to:
-
-```text
-config/mysql-public-key.pem
-```
-
-Administrator permissions may be required to copy the file.
-
-Only copy the public key. Do not copy the MySQL private key.
-
-### 7. Configure Environment Variables
-
-Create the `.env` configuration file:
+Create the Docker environment file:
 
 ```powershell
-Copy-Item .env.example .env
+Copy-Item .env.docker.example .env.docker
 ```
 
-Configure the following environment variables:
+Generate secure credentials using Docker:
+
+```powershell
+docker run --rm node:24-bookworm-slim node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Generate a different 64-character hexadecimal value for every
+password and internal authentication key.
+
+Configure `.env.docker`:
 
 ```env
-# API Gateway
-PORT=3000
+# MySQL Configuration
 
-# HTTPS Configuration
-HTTPS_ENABLED=true
-HTTPS_KEY_PATH=./certs/localhost-key.pem
-HTTPS_CERT_PATH=./certs/localhost.pem
+MYSQL_ROOT_PASSWORD=
+
+DB_HOST=mysql
+DB_PORT=3306
 
 # Recruitment Database
-DB_HOST=127.0.0.1
-DB_PORT=3306
+
 DB_USER=getjobs_app
 DB_PASSWORD=
 DB_NAME=getjobs_db
-DB_PUBLIC_KEY_PATH=./config/mysql-public-key.pem
 
-# Authentication Microservice
-AUTH_PORT=3001
+# Authentication Database
+
 AUTH_DB_USER=getjobs_auth
 AUTH_DB_PASSWORD=
 AUTH_DB_NAME=getjobs_auth_db
-AUTH_INTERNAL_KEY=
 
-# User Management Microservice
-USER_PORT=3002
+# User Management Database
+
 USER_DB_USER=getjobs_user
 USER_DB_PASSWORD=
 USER_DB_NAME=getjobs_user_db
-USER_INTERNAL_KEY=
 
-# Recruitment Microservice
-RECRUITMENT_PORT=3003
-RECRUITMENT_INTERNAL_KEY=
+# Audit Logging Database
 
-# File Upload Microservice
-FILE_PORT=3004
-FILE_INTERNAL_KEY=
-
-# Audit Logging Microservice
-AUDIT_PORT=3005
 AUDIT_DB_USER=getjobs_audit
 AUDIT_DB_PASSWORD=
 AUDIT_DB_NAME=getjobs_audit_db
+
+# Internal Service Authentication
+
+AUTH_INTERNAL_KEY=
+USER_INTERNAL_KEY=
+RECRUITMENT_INTERNAL_KEY=
+FILE_INTERNAL_KEY=
 AUDIT_INTERNAL_KEY=
+
+# HTTPS Configuration
+
+HTTPS_ENABLED=true
+HTTPS_KEY_PATH=/app/certs/localhost-key.pem
+HTTPS_CERT_PATH=/app/certs/localhost.pem
+
+# MySQL Public Key Configuration
+
+DB_PUBLIC_KEY_PATH=/mysql-public/mysql-public-key.pem
 ```
 
-Enter the database passwords configured during MySQL account creation.
+All passwords and internal authentication keys must be
+configured before starting the application.
 
-Generate internal service authentication keys using:
+The database initialization script requires 64-character
+hexadecimal database passwords.
 
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
+Never upload `.env.docker` to GitHub.
 
-Generate a different key for every `INTERNAL_KEY` variable.
-
-The `.env` file contains sensitive credentials and must not
-be committed to GitHub.
-
-### 8. Configure HTTPS
+### 4. Configure HTTPS Certificates
 
 Install mkcert on Windows:
 
@@ -325,7 +207,7 @@ winget install --id FiloSottile.mkcert -e
 
 Restart the terminal after installation.
 
-Install the local development certificate authority:
+Install the local certificate authority:
 
 ```powershell
 mkcert -install
@@ -337,7 +219,7 @@ Create the certificate directory:
 New-Item -ItemType Directory -Force certs
 ```
 
-Generate locally trusted certificates:
+Generate the HTTPS certificates:
 
 ```powershell
 mkcert -key-file certs/localhost-key.pem -cert-file certs/localhost.pem localhost 127.0.0.1
@@ -350,124 +232,240 @@ certs/localhost.pem
 certs/localhost-key.pem
 ```
 
-The certificates directory is excluded from Git version control.
+Each developer must generate their own local certificates.
 
-Each developer must generate their own development certificates.
+Certificate files and private keys are excluded from
+Git version control.
 
-HTTPS can be disabled for local development by setting:
-
-```env
-HTTPS_ENABLED=false
-```
-
-HTTP mode should not be used for public production deployment.
-
-## Running the Application
-
-Ensure MySQL Server is running.
-
-Open six separate terminals inside the GetJOBS project directory.
-
-### Terminal 1 — API Gateway
+### 5. Validate Docker Compose Configuration
 
 ```bash
-npm start
+docker compose --env-file .env.docker config -q
 ```
 
-### Terminal 2 — Authentication Microservice
+### 6. Build and Start GetJOBS
 
 ```bash
-npm run start:auth
+docker compose --env-file .env.docker up -d --build
 ```
 
-### Terminal 3 — User Management Microservice
+Docker Compose automatically:
+
+- Downloads the required Docker images
+- Builds the GetJOBS application image
+- Installs locked npm dependencies
+- Creates the Docker network
+- Initializes MySQL databases
+- Creates restricted database service accounts
+- Prepares the MySQL RSA public key
+- Creates persistent storage volumes
+- Mounts HTTPS certificates
+- Starts the API Gateway and all five microservices
+
+Database initialization occurs when a new MySQL data volume
+is created.
+
+### 7. Verify Container Status
 
 ```bash
-npm run start:users
+docker compose --env-file .env.docker ps -a
 ```
 
-### Terminal 4 — Recruitment Microservice
+Expected containers:
 
-```bash
-npm run start:recruitment
-```
+| Container | Expected Status |
+|-----------|-----------------|
+| getjobs-gateway-1 | Running |
+| getjobs-auth-1 | Running |
+| getjobs-users-1 | Running |
+| getjobs-recruitment-1 | Running |
+| getjobs-files-1 | Running |
+| getjobs-audit-1 | Running |
+| getjobs-mysql-1 | Running / Healthy |
+| getjobs-mysql-key-1 | Exited (0) |
 
-### Terminal 5 — File Upload Microservice
+The MySQL public key initialization container exits after
+successfully preparing the public key.
 
-```bash
-npm run start:files
-```
+### 8. Access the Application
 
-### Terminal 6 — Audit Logging Microservice
-
-```bash
-npm run start:audit
-```
-
-Once all services are running, access the application at:
+Open:
 
 https://localhost:3000
 
-If HTTPS is disabled, use:
+No sample job vacancies or default administrator accounts
+are automatically created.
 
-http://localhost:3000
+Employers must publish their own vacancies.
+
+## Administrator Setup
+
+Administrator accounts are provisioned through a terminal-based
+utility rather than public registration.
+
+### 1. Register an Account
+
+Open:
+
+https://localhost:3000/register.html
+
+Register an account using your preferred administrator email
+address and a strong password.
+
+### 2. Run Administrator Setup
+
+```bash
+docker compose --env-file .env.docker exec auth npm run setup:admin
+```
+
+### 3. Enter the Registered Email Address
+
+Example:
+
+```text
+GetJOBS Administrator Setup
+
+Enter registered account email: admin@example.com
+
+Account found:
+Name: GetJOBS Administrator
+Email: admin@example.com
+Current role: applicant
+
+Promote this account to administrator? (yes/no): yes
+
+Administrator setup successful!
+Please log in again to access the admin dashboard.
+```
+
+### 4. Log In Again
+
+The administrator dashboard provides:
+
+- User Management
+- Account Role Management
+- Security Monitoring
+- Audit Logs
+
+### Administrator Provisioning Security
+
+- No hardcoded administrator credentials
+- No public administrator creation endpoint
+- Terminal-based administrator provisioning
+- Explicit role promotion confirmation
+- Parameterized SQL queries
+- Transaction-based role promotion
+- Existing session invalidation after promotion
+
+Only trusted system operators should execute the setup command.
 
 ## User Roles
 
 | Role | Permissions |
 |------|-------------|
-| Applicant | Search jobs, manage resumes, submit applications and track status |
-| Employer | Publish jobs, review applications and manage recruitment |
+| Applicant | Browse jobs, manage resumes and submit applications |
+| Employer | Publish vacancies and manage received applications |
 | Administrator | Manage account roles and monitor security events |
 
-Newly registered users are assigned the applicant role by default.
+## Docker Management Commands
 
-### Create an Administrator Account
+### Start GetJOBS
 
-Register a normal account through the application.
-
-Using an administrative MySQL account, execute:
-
-```sql
-USE getjobs_auth_db;
-
-UPDATE users
-SET role = 'admin'
-WHERE email = 'your-admin-email@example.com';
+```bash
+docker compose --env-file .env.docker up -d
 ```
 
-Replace the email address with your registered account email.
+### Stop GetJOBS
 
-Invalidate the account's existing sessions:
-
-```sql
-DELETE s
-FROM sessions s
-JOIN users u ON s.user_id = u.id
-WHERE u.email = 'your-admin-email@example.com';
+```bash
+docker compose --env-file .env.docker down
 ```
 
-Log in again to access the administrator dashboard.
+### Restart Containers
 
-Administrators can assign the employer role to registered accounts.
+```bash
+docker compose --env-file .env.docker restart
+```
+
+### Rebuild After Source Code Changes
+
+```bash
+docker compose --env-file .env.docker up -d --build
+```
+
+### View Container Status
+
+```bash
+docker compose --env-file .env.docker ps -a
+```
+
+### View Live Logs
+
+```bash
+docker compose --env-file .env.docker logs -f
+```
+
+### Access Docker MySQL
+
+```bash
+docker compose --env-file .env.docker exec mysql mysql -u root -p
+```
+
+Enter the root password configured in `.env.docker`.
+
+## Persistent Storage
+
+Docker named volumes preserve application data independently
+of container lifecycles.
+
+| Volume | Responsibility |
+|--------|----------------|
+| mysql_data | MySQL database records |
+| mysql_public | Trusted MySQL RSA public key |
+| resume_data | Current applicant resume files |
+
+Application data remains available after containers are
+stopped, restarted or recreated, provided the volumes
+are retained.
+
+Do not execute `docker compose down -v` unless you
+intentionally want to delete the stored application data.
+
+## Database Architecture
+
+| Database | Tables | Responsibility |
+|----------|--------|----------------|
+| getjobs_db | jobs, applications | Recruitment management |
+| getjobs_auth_db | users, sessions | Authentication and sessions |
+| getjobs_user_db | profiles | User profile management |
+| getjobs_audit_db | audit_logs | Security monitoring |
+
+Database schemas and service accounts are automatically
+initialized through Docker entrypoint scripts.
+
+Each database-backed microservice operates using a
+restricted database service account.
+
+The application does not use MySQL root credentials for
+normal operations.
 
 ## REST API Endpoints
 
-### System Health
+### System
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | /api/health | Check application and database connectivity |
+| GET | /api/health | Check recruitment database connectivity |
 
 ### Authentication Microservice
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | /api/auth/register | Register an account |
-| POST | /api/auth/login | Authenticate a user |
-| POST | /api/auth/logout | Terminate the current session |
+| POST | /api/auth/register | Register account |
+| POST | /api/auth/login | Authenticate user |
+| POST | /api/auth/logout | Terminate session |
 | GET | /api/auth/me | Retrieve authenticated user |
-| POST | /api/auth/password | Change account password |
+| POST | /api/auth/password | Change password |
 | GET | /api/auth/accounts | Retrieve registered accounts |
 | POST | /api/auth/role | Update user role |
 
@@ -482,17 +480,17 @@ Administrators can assign the employer role to registered accounts.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | /api/jobs | Retrieve available jobs |
-| POST | /api/jobs | Publish a job vacancy |
-| GET | /api/jobs/mine | Retrieve employer-owned vacancies |
-| PUT | /api/jobs/:id | Update a job vacancy |
-| DELETE | /api/jobs/:id | Close a job vacancy |
-| POST | /api/jobs/:id/apply | Submit a job application |
+| GET | /api/jobs | Retrieve available vacancies |
+| POST | /api/jobs | Publish vacancy |
+| GET | /api/jobs/mine | Retrieve employer vacancies |
+| PUT | /api/jobs/:id | Update vacancy |
+| DELETE | /api/jobs/:id | Close vacancy |
+| POST | /api/jobs/:id/apply | Submit application |
 | GET | /api/applications/me | Retrieve applicant applications |
 | GET | /api/jobs/:id/applications | Retrieve received applications |
 | PATCH | /api/applications/:id/status | Update application status |
 | GET | /api/applications/:id/documents/resume | Download submitted resume |
-| GET | /api/applications/:id/documents/cover-letter | Download submitted cover letter |
+| GET | /api/applications/:id/documents/cover-letter | Download cover letter |
 
 ### File Upload Microservice
 
@@ -507,13 +505,13 @@ Administrators can assign the employer role to registered accounts.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | /api/audit/events | Retrieve recent audit events |
+| GET | /api/audit/events | Retrieve audit events |
 | GET | /api/audit/summary | Retrieve security statistics |
 
-Protected endpoints require authentication and appropriate
-role-based permissions.
+Protected API endpoints require authenticated sessions
+and appropriate role-based permissions.
 
-State-changing requests require the custom request header:
+State-changing requests require the following header:
 
 ```http
 X-GetJOBS-Request: 1
@@ -521,28 +519,21 @@ X-GetJOBS-Request: 1
 
 ## Document Management
 
-Applicants can upload PDF resumes and optionally attach PDF
-cover letters when applying for jobs.
+GetJOBS supports applicant resumes and optional cover letters.
 
 ### Document Requirements
 
 - PDF file format
 - Maximum file size of 5 MB per document
 - Server-side file signature validation
-- Authenticated access
 - File ownership verification
+- Authenticated document downloads
 
-Current applicant resumes are stored in:
+Current applicant resumes are stored in the persistent
+`resume_data` Docker volume.
 
-```text
-data/resumes/
-```
-
-This directory is automatically created and excluded from Git
-version control.
-
-Submitted application documents are stored independently in
-the recruitment database.
+Submitted application documents are stored independently
+in the recruitment database using MySQL MEDIUMBLOB.
 
 | Column | Data Type | Description |
 |--------|-----------|-------------|
@@ -550,48 +541,10 @@ the recruitment database.
 | cover_letter_pdf | MEDIUMBLOB | Optional submitted cover letter |
 
 Replacing or deleting a current resume does not affect
-documents attached to previous applications.
+previously submitted application documents.
 
-Employers can only download application documents submitted
-for their own job vacancies.
-
-## Security Monitoring
-
-The Audit Logging Microservice records security-related
-activities across the application.
-
-### Monitored Activities
-
-- User registration
-- Login and logout
-- Password changes
-- Account role updates
-- Profile updates
-- Job vacancy creation, modification and closure
-- Job application submission
-- Application status updates
-- Resume upload and deletion
-- Document downloads
-- Unauthorized access attempts
-- Selected API failures
-- Rate limit violations
-
-### Audit Log Information
-
-| Field | Description |
-|-------|-------------|
-| service | Microservice responsible for the event |
-| action | Recorded operation |
-| actor_id | User responsible for the operation, if known |
-| target_id | Affected resource identifier, if applicable |
-| status_code | HTTP response status |
-| created_at | Event timestamp |
-
-The administrator dashboard displays security statistics,
-user names where available and paginated audit records.
-
-The audit database account is restricted to reading and
-inserting audit records.
+Employers can only download documents submitted for
+their own job vacancies.
 
 ## Security Features
 
@@ -601,50 +554,62 @@ inserting audit records.
 - Password strength validation
 - Secure random session token generation
 - Hashed session token storage
-- Session expiration
-- Session invalidation after password changes
-- HttpOnly cookies
+- Session expiration and invalidation
+- HttpOnly session cookies
 - Secure cookies when HTTPS is enabled
 - SameSite Strict cookies
+- Authentication rate limiting
 
-### Access Control
+### Authorization and Access Control
 
-- Role-based access control
+- Role-based access control (RBAC)
 - Server-side authorization
 - User ownership verification
 - Employer job ownership verification
-- Application document access restrictions
+- Restricted document downloads
 - IDOR prevention controls
-- Internal microservice authentication
-- Restricted database permissions
+- Internal service authentication
+- Restricted MySQL database permissions
 
 ### Input and File Validation
 
-- Server-side input validation
 - Parameterized SQL queries
+- Server-side input validation
 - Request body size restrictions
 - PDF file signature validation
-- File size restrictions
+- Maximum document size restrictions
 - Server-controlled filenames
 - Private file storage
 
-### Network and Browser Security
+### Network and Web Security
 
-- HTTPS and TLS encryption
+- HTTPS using TLS
 - Helmet.js security middleware
 - Content Security Policy
 - Centralized CSRF origin validation
-- Request rate limiting
 - Sensitive API response cache prevention
 - Clickjacking protection
 - MIME-type sniffing protection
-- Server identification header removal
+- Referrer information protection
+
+### Container Security
+
+- Non-root Node.js application execution
+- Separate application and database containers
+- Private Docker network
+- Restricted host port exposure
+- No-new-privileges container configuration
+- Read-only HTTPS certificate mounts
+- Read-only MySQL public key mounts
+- Persistent storage isolation
+- Sensitive Docker build context exclusions
+- Separate Docker environment variables
 
 ### HTTP Security Headers
 
 | Header | Configuration |
 |--------|---------------|
-| Content-Security-Policy | Restricts permitted resources |
+| Content-Security-Policy | Restricted resource policy |
 | X-Frame-Options | DENY |
 | X-Content-Type-Options | nosniff |
 | Referrer-Policy | no-referrer |
@@ -653,83 +618,99 @@ inserting audit records.
 | Cache-Control | no-store for API responses |
 | X-Powered-By | Disabled |
 
+## Audit Logging and Security Monitoring
+
+The audit microservice records supported security-related
+application activities.
+
+### Monitored Activities
+
+- User registration
+- Login and logout
+- Failed login attempts
+- Password changes
+- Account role updates
+- Unauthorized access attempts
+- Profile modifications
+- Job vacancy operations
+- Job application submissions
+- Application status changes
+- Resume uploads and deletions
+- Document downloads
+- Rate limit violations
+- Selected API failures
+
+The administrator dashboard displays security statistics
+and paginated recent audit events.
+
 ## Security Testing
 
 ### Dependency Vulnerability Scanning
 
 ```bash
-npm audit
+docker compose --env-file .env.docker exec gateway npm audit
 ```
 
-### Check Outdated Dependencies
-
-```bash
-npm outdated
-```
-
-### Verify HTTPS and Security Headers
-
-```powershell
-curl.exe --ssl-revoke-best-effort -I https://localhost:3000/
-```
-
-### Verify Database Connectivity
+### Database Connectivity
 
 ```powershell
 curl.exe --ssl-revoke-best-effort https://localhost:3000/api/health
 ```
 
-### Verify Cache Prevention
+### HTTPS and Security Headers
+
+```powershell
+curl.exe --ssl-revoke-best-effort -I https://localhost:3000/
+```
+
+### API Cache Prevention
 
 ```powershell
 curl.exe --ssl-revoke-best-effort -s -D - -o NUL https://localhost:3000/api/jobs
 ```
 
-Expected API response header:
+Expected response header:
 
 ```text
 Cache-Control: no-store
 ```
 
-The `--ssl-revoke-best-effort` option accommodates unavailable
-certificate revocation information for local development
-certificates when using Windows Schannel.
+The `--ssl-revoke-best-effort` option is intended for
+local development certificate testing on Windows Schannel.
 
-### Security Testing Scope
+### Planned Security Testing
 
-- Authentication testing
-- Authorization testing
+- OWASP ZAP passive scanning
+- OWASP ZAP active scanning
+- REST API security testing using Postman
+- Authentication and authorization testing
 - SQL injection testing
 - Cross-Site Scripting testing
-- CSRF protection testing
-- Session management testing
-- File upload validation testing
+- CSRF testing
 - IDOR testing
+- File upload security testing
 - Rate limiting testing
-- Security header inspection
-- Dependency vulnerability scanning
-
-Comprehensive security testing and vulnerability remediation
-are planned for Version 0.9.1.
+- Vulnerability remediation
+- Security regression testing
 
 ## Security Standards
 
 GetJOBS is developed with reference to:
 
 - OWASP Top 10:2025
-- OWASP Application Security Verification Standard (ASVS) 5.0.0
+- OWASP ASVS 5.0.0
 - Secure Software Development principles
 - Principle of Least Privilege
 - Defense in Depth
 
-Full standards compliance has not yet been independently verified.
+Full security standards compliance has not yet been verified.
 
 ## Development History
 
 | Version | Description |
 |---------|-------------|
-| 0.1.0 | Project initialization and Express server |
-| 0.2.0 | Homepage design and frontend development |
+| 0.1.0 | Project initialization and GitHub setup |
+| 0.2.0 | Homepage and frontend development |
 | 0.3.0 | MySQL integration and secure job listing API |
 | 0.4.0 | Authentication and secure session management |
 | 0.5.0 | User management and role-based access control |
@@ -738,56 +719,67 @@ Full standards compliance has not yet been independently verified.
 | 0.7.0 | Secure file upload microservice |
 | 0.7.1 | Application document attachments and secure recruiter access |
 | 0.8.0 | Audit logging and security monitoring dashboard |
-| 0.9.0 | Application security hardening and HTTPS implementation |
+| 0.9.0 | Security hardening, HTTPS and dashboard improvements |
+| 0.9.1 | Docker containerization and automated setup |
 
 ## Development Roadmap
 
-- [x] Frontend application
-- [x] MySQL database integration
+- [x] Frontend development
+- [x] Database integration
 - [x] Authentication microservice
 - [x] User management microservice
 - [x] Recruitment microservice
 - [x] Secure file upload microservice
-- [x] Application document attachments
 - [x] Audit logging microservice
 - [x] Security monitoring dashboard
 - [x] HTTPS implementation
-- [x] Security headers and cache prevention
-- [ ] Comprehensive security scanning
-- [ ] Penetration testing
-- [ ] Vulnerability remediation
-- [ ] Final security assessment
-- [ ] Version 1.0.0 release
+- [x] Application security hardening
+- [x] Docker containerization
+- [x] Automated database initialization
+- [x] Persistent Docker storage
+- [x] Administrator provisioning utility
+- [ ] Version 0.9.2 — Security scanning and penetration testing
+- [ ] Version 0.9.3 — Vulnerability remediation
+- [ ] Version 1.0.0 — Final application release
 
 ## Known Limitations
 
 - HTTPS certificates are intended for local development.
-- Internal microservice communication uses localhost HTTP.
+- Internal microservice communication uses HTTP.
 - Full MySQL transport encryption is not implemented.
-- HTTP Strict Transport Security (HSTS) is disabled for local
-  development.
-- Uploaded PDF files are validated using basic file signatures
-  but are not scanned for malware.
+- HSTS is disabled for local development.
+- Uploaded PDF files are not scanned for malware.
+- Terminal-based administrator provisioning is not currently
+  recorded by the HTTP audit middleware.
+- Administrator multi-factor authentication is not implemented.
 - Audit logging uses best-effort event delivery.
-- Comprehensive penetration testing is not yet completed.
+- Full penetration testing has not yet been completed.
 - Production deployment requires additional security configuration.
 
-## Git Version Control
+## Sensitive Files
 
-Sensitive files and directories are excluded from Git version
-control, including:
+The following files and directories must not be committed
+to GitHub:
 
 ```text
 .env
+.env.docker
 node_modules/
 certs/
 data/
 config/mysql-public-key.pem
 ```
 
-Never commit database passwords, internal service keys,
-private certificates, uploaded documents or sensitive
-database backups to GitHub.
+Environment configuration templates are provided without
+sensitive credentials:
+
+```text
+.env.example
+.env.docker.example
+```
+
+Never publish database passwords, private keys,
+internal service credentials or private applicant documents.
 
 ## Academic Project
 
@@ -797,10 +789,10 @@ database backups to GitHub.
 
 **Project:** GetJOBS — Secure Recruitment and Job Application System
 
-This project is developed for academic and educational purposes,
-with an emphasis on microservice architecture, secure application
-development and security testing.
+This project demonstrates microservice architecture,
+containerization, secure application development,
+defensive programming and application security testing.
 
 ## License
 
-ISC License, as specified in `package.json`.
+ISC — as specified in `package.json`.

@@ -1,4 +1,4 @@
-// Supported audit events
+const network = require('./network');
 
 const EVENT_RULES = {
 
@@ -132,9 +132,7 @@ async function sendAuditEvent(event) {
     try {
 
         const response = await fetch(
-            `http://127.0.0.1:${
-                process.env.AUDIT_PORT || 3005
-            }/events`,
+            `${network.audit}/events`,
             {
                 method: 'POST',
 

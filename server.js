@@ -1,5 +1,6 @@
 require('dotenv').config();
 
+const network = require('./config/network');
 const https = require('node:https');
 const fs = require('node:fs');
 const express = require('express');
@@ -155,7 +156,7 @@ app.all(
             }
 
             const response = await fetch(
-                `http://127.0.0.1:${process.env.USER_PORT || 3002}/profile`,
+                `${network.users}/profile`,
                 {
 
                     method: req.method,
@@ -228,8 +229,7 @@ async function recruitmentProxy(req, res) {
         const servicePath = req.path.slice(4);
 
         const response = await fetch(
-            `http://127.0.0.1:${process.env.RECRUITMENT_PORT || 3003}`
-            + servicePath + requestURL.search,
+            network.recruitment + servicePath + requestURL.search,
             {
                 method: req.method,
 
@@ -377,7 +377,7 @@ app.all('/api/auth/:action',
         }
 
         const response = await fetch(
-            `http://127.0.0.1:${process.env.AUTH_PORT || 3001}/${action}`,
+            `${network.auth}/${action}`,
             {
                 method: req.method,
 
@@ -519,7 +519,7 @@ async function fileProxy(req, res, endpoint) {
         }
 
         const response = await fetch(
-            `http://127.0.0.1:${FILE_PORT}${endpoint}`,
+            `${network.files}${endpoint}`,
             options
         );
 
@@ -685,9 +685,7 @@ async function applicationDocumentProxy(req, res, endpoint) {
         }
 
         const response = await fetch(
-            `http://127.0.0.1:${
-                process.env.RECRUITMENT_PORT || 3003
-            }${endpoint}`,
+            `${network.recruitment}${endpoint}`,
             options
         );
 
@@ -739,9 +737,7 @@ async function auditProxy(req, res, endpoint) {
 
         const response = await fetch(
 
-            `http://127.0.0.1:${
-                process.env.AUDIT_PORT || 3005
-            }${endpoint}`,
+            `${network.audit}${endpoint}`,
 
             {
 
@@ -815,7 +811,7 @@ if (HTTPS_ENABLED) {
     };
 
     https.createServer(httpsOptions, app)
-        .listen(PORT, '127.0.0.1', () => {
+        .listen(PORT, network.bindHost, () => {
 
             console.log(
                 `GetJOBS is running at https://localhost:${PORT}`
@@ -825,7 +821,7 @@ if (HTTPS_ENABLED) {
 
 } else {
 
-    app.listen(PORT, '127.0.0.1', () => {
+    app.listen(PORT, network.bindHost, () => {
 
         console.warn(
             'WARNING: HTTPS is disabled. Local development only.'

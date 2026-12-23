@@ -1,0 +1,299 @@
+name: getjobs
+
+# Shared network configuration
+
+x-common-env: &common-env
+  BIND_HOST: "0.0.0.0"
+
+  AUTH_HOST: auth
+  AUTH_PORT: "3001"
+
+  USER_HOST: users
+  USER_PORT: "3002"
+
+  RECRUITMENT_HOST: recruitment
+  RECRUITMENT_PORT: "3003"
+
+  FILE_HOST: files
+  FILE_PORT: "3004"
+
+  AUDIT_HOST: audit
+  AUDIT_PORT: "3005"
+
+  AUTH_INTERNAL_KEY: ${AUTH_INTERNAL_KEY:?Required}
+  AUDIT_INTERNAL_KEY: ${AUDIT_INTERNAL_KEY:?Required}
+
+  HTTPS_ENABLED: ${HTTPS_ENABLED:-true}
+
+
+# Shared database configuration
+
+x-database-env: &database-env
+  <<: *common-env
+
+  DB_HOST: mysql
+  DB_PORT: "3306"
+  DB_PUBLIC_KEY_PATH: /mysql-public/mysql-public-key.pem
+
+
+# Shared application configuration
+
+x-app: &app
+  image: getjobs:0.9.1
+
+  build:
+    context: .
+    dockerfile: Dockerfile
+
+  restart: unless-stopped
+
+  networks:
+    - getjobs-network
+
+  security_opt:
+    - no-new-privileges:true
+
+
+# Shared database-backed service configuration
+
+x-db-service: &db-service
+  <<: *app
+
+  depends_on:
+    mysql:
+      condition: service_healthy
+
+    mysql-key:
+      condition: service_completed_successfully
+
+  volumes:
+    - mysql_public:/mysql-public:ro
+
+
+services:
+
+  # =============================
+  # MySQL Database
+  # =============================
+
+  mysql:
+    image: mysql:8.4
+
+    restart: unless-stopped
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Required}
+      MYSQL_ROOT_HOST: localhost
+
+      DB_PASSWORD: ${DB_PASSWORD:?Required}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?Required}
+      USER_DB_PASSWORD: ${USER_DB_PASSWORD:?Required}
+      AUDIT_DB_PASSWORD: ${AUDIT_DB_PASSWORD:?Required}
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+
+      - ./database/auth-schema.sql:/docker-entrypoint-initdb.d/02-auth-schema.sql:ro
+
+      - ./database/user-schema.sql:/docker-entrypoint-initdb.d/03-user-schema.sql:ro
+
+      - ./database/audit-schema.sql:/docker-entrypoint-initdb.d/04-audit-schema.sql:ro
+
+      - ./database/init/05-create-users.sh:/docker-entrypoint-initdb.d/05-create-users.sh:ro
+
+    networks:
+      - getjobs-network
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >
+          MYSQL_PWD="$$DB_PASSWORD"
+          mysql --protocol=TCP
+          -h 127.0.0.1
+          -u getjobs_app
+          -D getjobs_db
+          -e "SELECT 1 FROM jobs LIMIT 1"
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 40s
+
+
+  # =============================
+  # MySQL Public Key Setup
+  # =============================
+
+  mysql-key:
+    image: mysql:8.4
+
+    user: "0:0"
+
+    network_mode: none
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+    volumes:
+      - mysql_data:/var/lib/mysql:ro
+      - mysql_public:/mysql-public
+
+    entrypoint:
+      - /bin/sh
+      - -ec
+
+    command:
+      - |
+        cp /var/lib/mysql/public_key.pem /mysql-public/mysql-public-key.pem
+        chmod 444 /mysql-public/mysql-public-key.pem
+        echo "MySQL public key is ready."
+
+
+  # =============================
+  # Authentication Microservice
+  # =============================
+
+  auth:
+    <<: *db-service
+
+    command: ["node", "services/auth/server.js"]
+
+    environment:
+      <<: *database-env
+
+      AUTH_DB_USER: ${AUTH_DB_USER}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?Required}
+      AUTH_DB_NAME: ${AUTH_DB_NAME}
+
+      RECRUITMENT_INTERNAL_KEY: ${RECRUITMENT_INTERNAL_KEY:?Required}
+
+
+  # =============================
+  # User Management Microservice
+  # =============================
+
+  users:
+    <<: *db-service
+
+    command: ["node", "services/users/server.js"]
+
+    environment:
+      <<: *database-env
+
+      USER_DB_USER: ${USER_DB_USER}
+      USER_DB_PASSWORD: ${USER_DB_PASSWORD:?Required}
+      USER_DB_NAME: ${USER_DB_NAME}
+
+      USER_INTERNAL_KEY: ${USER_INTERNAL_KEY:?Required}
+
+
+  # =============================
+  # Recruitment Microservice
+  # =============================
+
+  recruitment:
+    <<: *db-service
+
+    command: ["node", "services/recruitment/server.js"]
+
+    environment:
+      <<: *database-env
+
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD:?Required}
+      DB_NAME: ${DB_NAME}
+
+      RECRUITMENT_INTERNAL_KEY: ${RECRUITMENT_INTERNAL_KEY:?Required}
+      FILE_INTERNAL_KEY: ${FILE_INTERNAL_KEY:?Required}
+
+
+  # =============================
+  # File Upload Microservice
+  # =============================
+
+  files:
+    <<: *app
+
+    command: ["node", "services/files/server.js"]
+
+    environment:
+      <<: *common-env
+
+      FILE_INTERNAL_KEY: ${FILE_INTERNAL_KEY:?Required}
+
+    volumes:
+      - resume_data:/app/data/resumes
+
+
+  # =============================
+  # Audit Logging Microservice
+  # =============================
+
+  audit:
+    <<: *db-service
+
+    command: ["node", "services/audit/server.js"]
+
+    environment:
+      <<: *database-env
+
+      AUDIT_DB_USER: ${AUDIT_DB_USER}
+      AUDIT_DB_PASSWORD: ${AUDIT_DB_PASSWORD:?Required}
+      AUDIT_DB_NAME: ${AUDIT_DB_NAME}
+
+
+  # =============================
+  # API Gateway
+  # =============================
+
+  gateway:
+    <<: *app
+
+    command: ["node", "server.js"]
+
+    environment:
+      <<: *common-env
+
+      PORT: "3000"
+
+      USER_INTERNAL_KEY: ${USER_INTERNAL_KEY:?Required}
+      RECRUITMENT_INTERNAL_KEY: ${RECRUITMENT_INTERNAL_KEY:?Required}
+      FILE_INTERNAL_KEY: ${FILE_INTERNAL_KEY:?Required}
+
+      HTTPS_KEY_PATH: /app/certs/localhost-key.pem
+      HTTPS_CERT_PATH: /app/certs/localhost.pem
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
+    volumes:
+      - ./certs:/app/certs:ro
+
+    depends_on:
+      - auth
+      - users
+      - recruitment
+      - files
+      - audit
+
+
+# =============================
+# Private Docker Network
+# =============================
+
+networks:
+  getjobs-network:
+    driver: bridge
+
+
+# =============================
+# Persistent Storage
+# =============================
+
+volumes:
+  mysql_data:
+  mysql_public:
+  resume_data:

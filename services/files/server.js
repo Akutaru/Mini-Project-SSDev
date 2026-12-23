@@ -1,15 +1,16 @@
 require('dotenv').config();
 
+const network = require('../../config/network');
 const express = require('express');
 const path = require('path');
 const fs = require('fs/promises');
+const storage = require('./storage');
 const crypto = require('crypto');
 const { auditTrail } = require('../../config/audit');
 
 const app = express();
 
 const PORT = Number(process.env.FILE_PORT || 3004);
-const AUTH_PORT = Number(process.env.AUTH_PORT || 3001);
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
@@ -57,7 +58,7 @@ async function requireApplicant(req, res, next) {
     try {
 
         const response = await fetch(
-            `http://127.0.0.1:${AUTH_PORT}/me`,
+            `${network.auth}/me`,
             {
                 headers: {
                     cookie: req.headers.cookie || '',
@@ -128,17 +129,6 @@ const parsePDF = express.raw({
     inflate: false
 });
 
-// Generate a server-controlled file path
-
-function getResumePath(userId) {
-
-    return path.join(
-        UPLOAD_DIR,
-        `resume-${userId}.pdf`
-    );
-
-}
-
 // Upload or replace resume
 
 app.post(
@@ -166,7 +156,7 @@ app.post(
 
         }
 
-        // Basic PDF file signature validation
+        // Validate PDF file signature
 
         const signature = req.body
             .subarray(0, 5)
@@ -180,25 +170,13 @@ app.post(
 
         }
 
-        const filePath = getResumePath(req.user.id);
-
-        const tempPath = path.join(
-            UPLOAD_DIR,
-            `${crypto.randomUUID()}.tmp`
-        );
-
         try {
 
-            await fs.writeFile(
-                tempPath,
-                req.body,
-                {
-                    flag: 'wx',
-                    mode: 0o600
-                }
+            await storage.saveResume(
+                UPLOAD_DIR,
+                req.user.id,
+                req.body
             );
-
-            await fs.rename(tempPath, filePath);
 
             res.json({
                 message: 'Resume uploaded successfully'
@@ -206,9 +184,10 @@ app.post(
 
         } catch (error) {
 
-            await fs.unlink(tempPath).catch(() => {});
-
-            console.error('Resume upload failed:', error.code);
+            console.error(
+                'Resume upload failed:',
+                error.code || error.name
+            );
 
             res.status(500).json({
                 message: 'Unable to save resume'
@@ -225,8 +204,9 @@ app.get('/resume', requireApplicant, async (req, res) => {
 
     try {
 
-        const file = await fs.stat(
-            getResumePath(req.user.id)
+        const file = await storage.getResumeInfo(
+            UPLOAD_DIR,
+            req.user.id
         );
 
         res.json({
@@ -263,8 +243,9 @@ app.get(
 
         try {
 
-            const file = await fs.readFile(
-                getResumePath(req.user.id)
+            const file = await storage.readResume(
+                UPLOAD_DIR,
+                req.user.id
             );
 
             res.set('Content-Type', 'application/pdf');
@@ -304,8 +285,9 @@ app.delete(
 
         try {
 
-            await fs.unlink(
-                getResumePath(req.user.id)
+            await storage.deleteResume(
+                UPLOAD_DIR,
+                req.user.id
             );
 
             res.json({
@@ -366,7 +348,7 @@ async function startServer() {
         mode: 0o700
     });
 
-    app.listen(PORT, '127.0.0.1', () => {
+    app.listen(PORT, network.bindHost, () => {
 
         console.log(
             `File upload service running on port ${PORT}`

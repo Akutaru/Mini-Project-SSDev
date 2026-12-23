@@ -1,6 +1,7 @@
 
 require('dotenv').config();
 
+const network = require('../../config/network');
 const express = require('express');
 const db = require('./db');
 const { auditTrail } = require('../../config/audit');
@@ -38,7 +39,7 @@ async function requireAuth(req, res, next) {
     try {
 
         const response = await fetch(
-            `http://127.0.0.1:${process.env.AUTH_PORT || 3001}/me`,
+            `${network.auth}/me`,
             {
                 headers: {
                     'x-internal-key':
@@ -166,7 +167,7 @@ app.use((error, req, res, next) => {
 
 });
 
-app.listen(PORT, '127.0.0.1', () => {
+app.listen(PORT, network.bindHost, () => {
 
     console.log(
         `User Management Service running on port ${PORT}`

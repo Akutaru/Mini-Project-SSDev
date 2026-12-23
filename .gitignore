@@ -4,3 +4,5 @@ certs/
 data/
 config/mysql-public-key.pem
 *.log
+# Docker environment credentials
+.env.docker

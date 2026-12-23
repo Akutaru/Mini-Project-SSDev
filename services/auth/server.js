@@ -1,6 +1,7 @@
 
 require('dotenv').config();
 
+const network = require('../../config/network');
 const express = require('express');
 const bcrypt = require('bcrypt');
 const crypto = require('crypto');
@@ -659,8 +660,8 @@ app.use((error, req, res, next) => {
 });
 
 // Start authentication microservice
-app.listen(PORT, '127.0.0.1', () => {
-    console.log(
-        `Authentication service running on port ${PORT}`
+app.listen(PORT, network.bindHost, () => {
+    console.log(`Authentication service running on port ${PORT}`
+
     );
 });

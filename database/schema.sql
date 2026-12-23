@@ -20,20 +20,6 @@ CREATE TABLE IF NOT EXISTS jobs (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-INSERT INTO jobs
-(id, title, company, location, salary, type)
-VALUES
-(1, 'Software Developer', 'Tech Solutions',
-'Kuala Lumpur', 'RM 3500 - RM 5000', 'Full Time'),
-
-(2, 'IT Support Technician', 'Digital Networks',
-'Johor Bahru', 'RM 2500 - RM 3500', 'Full Time'),
-
-(3, 'Graphic Designer', 'Creative Studio',
-'Selangor', 'RM 2800 - RM 4000', 'Part Time')
-
-ON DUPLICATE KEY UPDATE id = jobs.id;
-
 CREATE TABLE IF NOT EXISTS applications (
     id INT AUTO_INCREMENT PRIMARY KEY,
     job_id INT NOT NULL,

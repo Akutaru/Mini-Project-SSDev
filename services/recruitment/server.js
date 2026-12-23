@@ -1,6 +1,7 @@
 
 require('dotenv').config();
 
+const network = require('../../config/network');
 const express = require('express');
 const db = require('./db');
 const { auditTrail } = require('../../config/audit');
@@ -42,7 +43,7 @@ function requireRole(...roles) {
         try {
 
             const response = await fetch(
-                `http://127.0.0.1:${process.env.AUTH_PORT || 3001}/me`,
+                `${network.auth}/me`,
                 {
                     headers: {
                         'x-internal-key':
@@ -377,9 +378,7 @@ app.post(
             // from the file upload microservice
 
             const resumeResponse = await fetch(
-                `http://127.0.0.1:${
-                    process.env.FILE_PORT || 3004
-                }/resume/download`,
+                `${network.files}/resume/download`,
                 {
                     headers: {
                         cookie: req.headers.cookie || '',
@@ -561,9 +560,7 @@ app.get('/jobs/:id/applications',
         for (let i = 0; i < applicantIds.length; i += 100) {
 
             const response = await fetch(
-                `http://127.0.0.1:${
-                    process.env.AUTH_PORT || 3001
-                }/internal/applicant-names`,
+                `${network.auth}/internal/applicant-names`,
                 {
                     method: 'POST',
 
@@ -748,9 +745,7 @@ function requireDocumentRole(requiredRole) {
         try {
 
             const response = await fetch(
-                `http://127.0.0.1:${
-                    process.env.AUTH_PORT || 3001
-                }/me`,
+                `${network.auth}/me`,
                 {
                     headers: {
                         cookie: req.headers.cookie || '',
@@ -932,7 +927,7 @@ app.get(
     }
 );
 
-app.listen(PORT, '127.0.0.1', () => {
+app.listen(PORT, network.bindHost, () => {
 
     console.log(
         `Recruitment Service running on port ${PORT}`
